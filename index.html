@@ -78,6 +78,7 @@ dialog::backdrop{background:#0009}
 <div class="fila">
 <button id="nuevo" class="principal">+ Agregar libro</button>
 <button id="importarBtn" type="button">Importar CSV (CLZ)</button>
+<button id="buscarCaratulasBtn" type="button">Buscar carátulas</button>
 <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
 </div>
 <div class="fila">
@@ -145,6 +146,7 @@ const $ = id => document.getElementById(id);
 const form = $("formLibro");
 const campos = ["isbn","titulo","autor","editorial","anio","genero","ubicacion","estado","notas"];
 let usuario, libros = [], actual = null, caratula = null, archivo = null, camara = null, ultimoLoteIds = [];
+let buscandoCaratulas = false, cancelarBusqueda = false;
 
 const revisar = r => { if (r.error) throw r.error; return r.data; };
 const intentar = fn => async e => {
@@ -285,6 +287,89 @@ btn.disabled = false;
 btn.textContent = textoOriginal;
 }
 }
+
+// --- Buscador automático de carátulas (ISBN + Título/Autor) ---
+async function buscarEnGoogleBooks(consulta) {
+try {
+const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=1&q=" + encodeURIComponent(consulta));
+if (!r.ok) return null;
+const d = await r.json();
+const img = d.items?.[0]?.volumeInfo?.imageLinks;
+const url = img?.thumbnail || img?.smallThumbnail;
+return url ? url.replace(/^http:\/\//i, "https://") : null;
+} catch { return null; }
+}
+
+async function buscarEnOpenLibrary(params) {
+try {
+const p = new URLSearchParams({ ...params, limit: 1, fields: "cover_i,editions,editions.cover_i" });
+const r = await fetch("https://openlibrary.org/search.json?" + p);
+if (!r.ok) return null;
+const doc = (await r.json()).docs?.[0];
+const tapa = doc?.editions?.docs?.[0]?.cover_i || doc?.cover_i;
+return tapa > 0 ? `https://covers.openlibrary.org/b/id/${tapa}-L.jpg` : null;
+} catch { return null; }
+}
+
+async function buscarCaratulaLibro(libro) {
+const isbn = String(libro.isbn || "").replace(/[^0-9Xx]/g, "");
+if (isbn) {
+const g = await buscarEnGoogleBooks("isbn:" + isbn);
+if (g) return g;
+const ol = await buscarEnOpenLibrary({ q: "isbn:" + isbn });
+if (ol) return ol;
+}
+if (libro.titulo) {
+const qGoogle = libro.autor ? `intitle:${libro.titulo} inauthor:${libro.autor}` : `intitle:${libro.titulo}`;
+const g = await buscarEnGoogleBooks(qGoogle);
+if (g) return g;
+const paramsOL = { title: libro.titulo };
+if (libro.autor) paramsOL.author = libro.autor;
+const ol = await buscarEnOpenLibrary(paramsOL);
+if (ol) return ol;
+}
+return null;
+}
+
+$("buscarCaratulasBtn").onclick = intentar(async () => {
+if (buscandoCaratulas) {
+cancelarBusqueda = true;
+$("buscarCaratulasBtn").textContent = "Deteniendo...";
+return;
+}
+const pendientes = libros.filter(l => !l.caratula);
+if (!pendientes.length) return alert("¡Todos tus libros ya tienen carátula!");
+if (!confirm(`Se buscarán carátulas para ${pendientes.length} libros (por ISBN y por título/autor).\nPuedes pulsar el botón de nuevo para detenerlo en cualquier momento.\n¿Empezar?`)) return;
+
+buscandoCaratulas = true;
+cancelarBusqueda = false;
+const btn = $("buscarCaratulasBtn");
+let encontradas = 0;
+
+try {
+for (let i = 0; i < pendientes.length; i++) {
+if (cancelarBusqueda) break;
+btn.textContent = `Buscando ${i + 1}/${pendientes.length} (Detener)`;
+const libro = pendientes[i];
+const url = await buscarCaratulaLibro(libro);
+if (url) {
+revisar(await db.from("libros").update({ caratula: url }).eq("id", libro.id));
+libro.caratula = url;
+encontradas++;
+pintar();
+}
+await new Promise(r => setTimeout(r, 250));
+}
+alert(cancelarBusqueda
+? `Búsqueda detenida. Se guardaron ${encontradas} carátulas.`
+: `¡Listo! Se encontraron y guardaron ${encontradas} de ${pendientes.length} carátulas.`);
+} finally {
+buscandoCaratulas = false;
+cancelarBusqueda = false;
+btn.textContent = "Buscar carátulas";
+}
+});
+// --- Fin buscador automático de carátulas ---
 
 // --- Importador CSV compatible con CLZ Books ---
 function mapearEstado(valor, prestado) {
