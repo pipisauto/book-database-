@@ -22,8 +22,8 @@ button{cursor:pointer}
 button:disabled{opacity:.5}
 .principal{background:var(--color);color:#fff;border-color:var(--color)}
 .peligro{color:#cf4436}
-.fila{display:flex;gap:8px;margin:10px 0}
-.fila>*{flex:1;min-width:0}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.fila>*{flex:1;min-width:140px}
 label{display:block;margin:10px 0;font-size:14px;color:var(--suave)}
 label>*{margin-top:4px;color:var(--texto);font-size:16px}
 #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:18px;margin-top:16px}
@@ -57,6 +57,10 @@ dialog::backdrop{background:#0009}
 <button id="nuevo" class="principal">+ Agregar libro</button>
 <button id="importarBtn" type="button">Importar CSV (CLZ)</button>
 <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+</div>
+<div class="fila">
+<button id="deshacerBtn" type="button" class="peligro" hidden>Deshacer importación</button>
+<button id="vaciarBtn" type="button" class="peligro">Vaciar biblioteca</button>
 </div>
 <div class="fila">
 <input id="buscar" type="search" placeholder="Título, autor, ISBN..." aria-label="Buscar">
@@ -111,7 +115,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const form = $("formLibro");
 const campos = ["isbn","titulo","autor","editorial","anio","genero","ubicacion","estado","notas"];
-let usuario, libros = [], actual = null, caratula = null, archivo = null, camara = null;
+let usuario, libros = [], actual = null, caratula = null, archivo = null, camara = null, ultimoLoteIds = [];
 
 const revisar = r => { if (r.error) throw r.error; return r.data; };
 const intentar = fn => async e => {
@@ -233,6 +237,25 @@ const ruta = url?.startsWith(SUPABASE_URL) && url.split("/caratulas/")[1];
 if (ruta) await db.storage.from("caratulas").remove([ruta]);
 }
 
+async function borrarPorIds(ids, btn) {
+const textoOriginal = btn.textContent;
+btn.disabled = true;
+try {
+const lote = 100;
+for (let i = 0; i < ids.length; i += lote) {
+const grupo = ids.slice(i, i + lote);
+btn.textContent = `Borrando ${Math.min(i + lote, ids.length)}/${ids.length}...`;
+const fotos = libros.filter(l => grupo.includes(l.id) && l.caratula).map(l => l.caratula);
+for (const f of fotos) await borrarFoto(f);
+revisar(await db.from("libros").delete().in("id", grupo));
+}
+await cargar();
+} finally {
+btn.disabled = false;
+btn.textContent = textoOriginal;
+}
+}
+
 // --- Importador CSV compatible con CLZ Books ---
 function mapearEstado(valor, prestado) {
 if (prestado && String(prestado).trim() && !/^(no|false|0)$/i.test(String(prestado).trim())) return "Prestado";
@@ -270,124 +293,4 @@ isbn: tomar("isbn", "isbn13", "isbn-13", "isbn 13", "isbn10", "isbn-10"),
 titulo,
 autor: tomar("author", "authors", "autor", "autores", "author (first, last)", "author (last, first)"),
 editorial: tomar("publisher", "editorial"),
-anio: extraerAnio(tomar("publication year", "release year", "year", "anio", "ano", "first edition year", "publication date")),
-genero: tomar("genre", "genres", "genero", "generos", "subject"),
-ubicacion: tomar("location", "storage location", "ubicacion", "shelf"),
-estado: mapearEstado(tomar("read it", "read status", "reading status", "estado", "status"), tomar("loaned to", "prestado a")),
-notas: tomar("notes", "personal notes", "notas", "comments"),
-caratula: caratulaValida
-};
-}
-
-$("importarBtn").onclick = () => $("csvFile").click();
-
-$("csvFile").onchange = intentar(async e => {
-const file = e.target.files[0];
-e.target.value = "";
-if (!file) return;
-
-const parsed = await new Promise((resolve, reject) => {
-Papa.parse(file, { header: true, skipEmptyLines: true, complete: resolve, error: reject });
-});
-
-const registros = parsed.data.map(convertirFilaCLZ).filter(Boolean);
-if (!registros.length) throw new Error("No encontré libros válidos. Revisa que el CSV tenga una columna 'Title' o 'Título'.");
-
-if (!confirm(`Se encontraron ${registros.length} libros en el CSV.\n¿Quieres importarlos a tu biblioteca?`)) return;
-
-const btn = $("importarBtn");
-const textoOriginal = btn.textContent;
-btn.disabled = true;
-
-try {
-const lote = 100;
-for (let i = 0; i < registros.length; i += lote) {
-btn.textContent = `Importando ${Math.min(i + lote, registros.length)}/${registros.length}...`;
-revisar(await db.from("libros").insert(registros.slice(i, i + lote)));
-}
-await cargar();
-alert(`¡Listo! Se importaron ${registros.length} libros correctamente.`);
-} finally {
-btn.disabled = false;
-btn.textContent = textoOriginal;
-}
-});
-// --- Fin importador CSV ---
-
-$("formAcceso").onsubmit = intentar(async () => {
-revisar(await db.auth.signInWithPassword({ email: $("correo").value, password: $("clave").value }));
-await iniciar();
-});
-$("salir").onclick = intentar(async () => {
-revisar(await db.auth.signOut());
-location.reload();
-});
-$("nuevo").onclick = () => abrir(null);
-$("buscar").oninput = $("filtro").onchange = pintar;
-$("cancelar").onclick = () => $("ventana").close();
-$("ventana").onclose = pararCamara;
-$("completar").onclick = intentar(completar);
-$("escanear").onclick = intentar(async () => {
-if (camara) return pararCamara();
-camara = new Html5Qrcode("lector");
-try {
-await camara.start({ facingMode: "environment" },
-{ fps: 10, qrbox: { width: 250, height: 130 } },
-intentar(async codigo => {
-if (!camara || !/^97[89]\d{10}$/.test(codigo)) return;
-form.elements.isbn.value = codigo;
-await pararCamara();
-await completar();
-}), () => {});
-} catch (e) {
-camara = null;
-throw new Error("No pude abrir la cámara. Revisa el permiso.");
-}
-});
-$("foto").onchange = e => {
-if (!e.target.files[0]) return;
-archivo = e.target.files[0];
-mostrarTapa(URL.createObjectURL(archivo));
-};
-$("quitarFoto").onclick = () => {
-archivo = caratula = null;
-$("foto").value = "";
-mostrarTapa(null);
-};
-
-form.onsubmit = intentar(async () => {
-$("guardar").disabled = true;
-try {
-const datos = {};
-campos.forEach(c => datos[c] = form.elements[c].value.trim() || null);
-if (!datos.titulo) throw new Error("Falta el título.");
-if (datos.anio) datos.anio = Number(datos.anio);
-if (archivo) {
-const ruta = `${usuario.id}/${Date.now()}.jpg`;
-revisar(await db.storage.from("caratulas")
-.upload(ruta, await reducir(archivo), { contentType: "image/jpeg" }));
-caratula = db.storage.from("caratulas").getPublicUrl(ruta).data.publicUrl;
-archivo = null;
-}
-datos.caratula = caratula;
-revisar(actual
-? await db.from("libros").update(datos).eq("id", actual.id)
-: await db.from("libros").insert(datos));
-if (actual?.caratula !== caratula) await borrarFoto(actual?.caratula);
-$("ventana").close();
-await cargar();
-} finally { $("guardar").disabled = false; }
-});
-
-$("eliminar").onclick = intentar(async () => {
-if (!confirm(`¿Eliminar "${actual.titulo}"?`)) return;
-revisar(await db.from("libros").delete().eq("id", actual.id));
-await borrarFoto(actual.caratula);
-$("ventana").close();
-await cargar();
-});
-
-intentar(iniciar)();
-</script>
-</body>
-</html>
+anio: extraerAnio(tomar("publication year", "release year", "year", "anio", "ano", "first edition year", "
