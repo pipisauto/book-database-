@@ -6,6 +6,7 @@
 <title>Mi biblioteca</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
 :root{--fondo:#f3f5f2;--caja:#fff;--texto:#1d2b26;--suave:#66756f;--linea:#d5ddd8;--color:#17614a}
 @media(prefers-color-scheme:dark){:root{--fondo:#121a17;--caja:#1c2723;--texto:#e8efeb;--suave:#9dada6;--linea:#33433c;--color:#2f8f70}}
@@ -52,7 +53,11 @@ dialog::backdrop{background:#0009}
 </main>
 
 <main id="app" hidden>
+<div class="fila">
 <button id="nuevo" class="principal">+ Agregar libro</button>
+<button id="importarBtn" type="button">Importar CSV (CLZ)</button>
+<input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+</div>
 <div class="fila">
 <input id="buscar" type="search" placeholder="Título, autor, ISBN..." aria-label="Buscar">
 <select id="filtro" aria-label="Filtrar por estado">
@@ -227,6 +232,87 @@ async function borrarFoto(url) {
 const ruta = url?.startsWith(SUPABASE_URL) && url.split("/caratulas/")[1];
 if (ruta) await db.storage.from("caratulas").remove([ruta]);
 }
+
+// --- Importador CSV compatible con CLZ Books ---
+function mapearEstado(valor, prestado) {
+if (prestado && String(prestado).trim() && !/^(no|false|0)$/i.test(String(prestado).trim())) return "Prestado";
+const v = String(valor || "").toLowerCase().trim();
+if (["yes", "si", "sí", "true", "read", "leido", "leído", "finished", "1"].includes(v)) return "Leído";
+if (["reading", "leyendo", "currently reading", "in progress"].includes(v)) return "Leyendo";
+if (["loaned", "prestado", "lent"].includes(v)) return "Prestado";
+return "Por leer";
+}
+
+function extraerAnio(valor) {
+const m = String(valor || "").match(/\b(1[0-9]{3}|20[0-9]{2})\b/);
+return m ? Number(m[1]) : null;
+}
+
+function convertirFilaCLZ(fila) {
+const norm = {};
+for (const [k, v] of Object.entries(fila)) {
+const clave = k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+if (v != null && String(v).trim() !== "") norm[clave] = String(v).trim();
+}
+const tomar = (...nombres) => {
+for (const n of nombres) if (norm[n]) return norm[n];
+return null;
+};
+
+const titulo = tomar("title", "titulo", "book title", "full title");
+if (!titulo) return null;
+
+const urlTapa = tomar("cover image", "cover url", "cover", "caratula", "image");
+const caratulaValida = urlTapa && /^https?:\/\//i.test(urlTapa) ? urlTapa : null;
+
+return {
+isbn: tomar("isbn", "isbn13", "isbn-13", "isbn 13", "isbn10", "isbn-10"),
+titulo,
+autor: tomar("author", "authors", "autor", "autores", "author (first, last)", "author (last, first)"),
+editorial: tomar("publisher", "editorial"),
+anio: extraerAnio(tomar("publication year", "release year", "year", "anio", "ano", "first edition year", "publication date")),
+genero: tomar("genre", "genres", "genero", "generos", "subject"),
+ubicacion: tomar("location", "storage location", "ubicacion", "shelf"),
+estado: mapearEstado(tomar("read it", "read status", "reading status", "estado", "status"), tomar("loaned to", "prestado a")),
+notas: tomar("notes", "personal notes", "notas", "comments"),
+caratula: caratulaValida
+};
+}
+
+$("importarBtn").onclick = () => $("csvFile").click();
+
+$("csvFile").onchange = intentar(async e => {
+const file = e.target.files[0];
+e.target.value = "";
+if (!file) return;
+
+const parsed = await new Promise((resolve, reject) => {
+Papa.parse(file, { header: true, skipEmptyLines: true, complete: resolve, error: reject });
+});
+
+const registros = parsed.data.map(convertirFilaCLZ).filter(Boolean);
+if (!registros.length) throw new Error("No encontré libros válidos. Revisa que el CSV tenga una columna 'Title' o 'Título'.");
+
+if (!confirm(`Se encontraron ${registros.length} libros en el CSV.\n¿Quieres importarlos a tu biblioteca?`)) return;
+
+const btn = $("importarBtn");
+const textoOriginal = btn.textContent;
+btn.disabled = true;
+
+try {
+const lote = 100;
+for (let i = 0; i < registros.length; i += lote) {
+btn.textContent = `Importando ${Math.min(i + lote, registros.length)}/${registros.length}...`;
+revisar(await db.from("libros").insert(registros.slice(i, i + lote)));
+}
+await cargar();
+alert(`¡Listo! Se importaron ${registros.length} libros correctamente.`);
+} finally {
+btn.disabled = false;
+btn.textContent = textoOriginal;
+}
+});
+// --- Fin importador CSV ---
 
 $("formAcceso").onsubmit = intentar(async () => {
 revisar(await db.auth.signInWithPassword({ email: $("correo").value, password: $("clave").value }));
