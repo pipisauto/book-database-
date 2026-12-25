@@ -29,6 +29,12 @@ button:disabled{opacity:.5}
 .peligro{color:#cf4436}
 .fila{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .fila>*{flex:1;min-width:140px}
+.buscador{position:relative;flex:2;min-width:220px}
+.buscador svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--suave);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.buscador input{padding-left:38px;padding-right:36px}
+.buscador input::-webkit-search-cancel-button{display:none}
+#limpiarBuscar{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;padding:0;border:0;background:transparent;color:var(--suave);font-size:18px;line-height:1;display:grid;place-items:center;border-radius:6px}
+#limpiarBuscar:hover{color:var(--texto);background:var(--fondo)}
 label{display:block;margin:10px 0;font-size:14px;color:var(--suave)}
 label>*{margin-top:4px;color:var(--texto);font-size:16px}
 #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:18px;margin-top:16px}
@@ -79,7 +85,14 @@ dialog::backdrop{background:#0009}
 <button id="vaciarBtn" type="button" class="peligro">Vaciar biblioteca</button>
 </div>
 <div class="fila">
-<input id="buscar" type="search" placeholder="Título, autor, ISBN..." aria-label="Buscar">
+<div class="buscador">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="11" cy="11" r="7"/>
+<path d="m21 21-4.35-4.35"/>
+</svg>
+<input id="buscar" type="search" placeholder="Buscar por título, autor, ISBN..." aria-label="Buscar por título, autor o ISBN">
+<button id="limpiarBuscar" type="button" aria-label="Limpiar búsqueda" hidden>&times;</button>
+</div>
 <select id="filtro" aria-label="Filtrar por estado">
 <option value="">Todos</option>
 <option>Por leer</option><option>Leyendo</option>
@@ -169,6 +182,7 @@ return el;
 function pintar() {
 const normal = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const q = normal($("buscar").value.trim()), estado = $("filtro").value;
+$("limpiarBuscar").hidden = !$("buscar").value;
 const visibles = libros.filter(l => (!estado || l.estado === estado) &&
 normal([l.titulo,l.autor,l.isbn,l.editorial,l.genero,l.ubicacion].join(" ")).includes(q));
 $("total").textContent = `${visibles.length} de ${libros.length} libros`;
@@ -386,6 +400,7 @@ location.reload();
 });
 $("nuevo").onclick = () => abrir(null);
 $("buscar").oninput = $("filtro").onchange = pintar;
+$("limpiarBuscar").onclick = () => { $("buscar").value = ""; pintar(); $("buscar").focus(); };
 $("cancelar").onclick = () => $("ventana").close();
 $("ventana").onclose = pararCamara;
 $("completar").onclick = intentar(completar);
