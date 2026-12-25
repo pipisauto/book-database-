@@ -1,0 +1,8 @@
+{
+  "appId": "com.rovi.bookscatalog",
+  "appName": "ROVI Books Catalog",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
