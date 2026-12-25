@@ -231,21 +231,69 @@ if (c) { try { await c.stop(); c.clear(); } catch {} }
 async function completar() {
 const isbn = form.elements.isbn.value.replace(/[^0-9Xx]/g, "");
 if (!isbn) throw new Error("Escribe o escanea un ISBN.");
+
+const btn = $("completar");
+const textoOriginal = btn.textContent;
+btn.disabled = true;
+btn.textContent = "Buscando...";
+
+try {
+let encontrado = false;
+const datos = { titulo: null, autor: null, editorial: null, anio: null, genero: null };
+let tapaUrl = null;
+
+// 1. Buscar en Google Books (mejor cobertura en español)
+try {
+const rg = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=1&q=isbn:" + encodeURIComponent(isbn));
+if (rg.ok) {
+const info = (await rg.json()).items?.[0]?.volumeInfo;
+if (info) {
+encontrado = true;
+datos.titulo = info.title || null;
+datos.autor = info.authors?.join(", ") || null;
+datos.editorial = info.publisher || null;
+datos.anio = extraerAnio(info.publishedDate);
+datos.genero = info.categories?.[0] || null;
+const img = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail;
+if (img) tapaUrl = img.replace(/^http:\/\//i, "https://");
+}
+}
+} catch {}
+
+// 2. Si faltan datos o no apareció, complementar con Open Library
+if (!encontrado || !datos.titulo || !datos.autor || !datos.editorial || !datos.anio || !tapaUrl) {
+try {
 const p = new URLSearchParams({ q: "isbn:" + isbn, limit: 1,
 fields: "title,author_name,first_publish_year,cover_i,editions,editions.title,editions.publisher,editions.cover_i" });
-const r = await fetch("https://openlibrary.org/search.json?" + p);
-if (!r.ok) throw new Error("El catálogo no responde. Inténtalo luego.");
-const d = (await r.json()).docs?.[0];
-if (!d) throw new Error("No encontré ese libro. Puedes escribir los datos a mano.");
+const ro = await fetch("https://openlibrary.org/search.json?" + p);
+if (ro.ok) {
+const d = (await ro.json()).docs?.[0];
+if (d) {
+encontrado = true;
 const ed = d.editions?.docs?.[0] || {};
-const datos = { titulo: ed.title || d.title, autor: d.author_name?.join(", "),
-editorial: [].concat(ed.publisher || [])[0], anio: d.first_publish_year };
+datos.titulo ||= ed.title || d.title || null;
+datos.autor ||= d.author_name?.join(", ") || null;
+datos.editorial ||= [].concat(ed.publisher || [])[0] || null;
+datos.anio ||= d.first_publish_year || null;
+const tapa = ed.cover_i || d.cover_i;
+if (!tapaUrl && tapa > 0) tapaUrl = `https://covers.openlibrary.org/b/id/${tapa}-L.jpg`;
+}
+}
+} catch {}
+}
+
+if (!encontrado) throw new Error("No encontré ese libro en Google Books ni en Open Library. Puedes escribir los datos a mano.");
+
 for (const c in datos)
 if (datos[c] && !form.elements[c].value) form.elements[c].value = datos[c];
-const tapa = ed.cover_i || d.cover_i;
-if (tapa > 0 && !archivo && !caratula) {
-caratula = `https://covers.openlibrary.org/b/id/${tapa}-L.jpg`;
+
+if (tapaUrl && !archivo && !caratula) {
+caratula = tapaUrl;
 mostrarTapa(caratula);
+}
+} finally {
+btn.disabled = false;
+btn.textContent = textoOriginal;
 }
 }
 
