@@ -21,12 +21,15 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .logo-texto{display:flex;flex-direction:column;line-height:1.05}
 .logo-marca{font-size:22px;font-weight:800;letter-spacing:.12em;color:var(--texto)}
 .logo-sub{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--color);margin-top:2px}
+.user-bar{display:flex;align-items:center;gap:10px}
+.user-mail{font-size:13px;color:var(--suave);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--linea);border-radius:8px;padding:11px;background:var(--caja)}
 input,select,textarea{width:100%}
 button{cursor:pointer}
 button:disabled{opacity:.5}
 .principal{background:var(--color);color:#fff;border-color:var(--color)}
 .peligro{color:#cf4436}
+.enlace{border:0;background:none;color:var(--color);padding:6px 0;font-size:14px;text-decoration:underline;width:auto}
 .fila{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .fila>*{flex:1;min-width:140px}
 .buscador{position:relative;flex:2;min-width:220px}
@@ -58,7 +61,12 @@ small,#total{color:var(--suave)}
 dialog{width:min(560px,94vw);max-height:92vh;overflow:auto;border:0;border-radius:14px;background:var(--fondo);color:var(--texto)}
 dialog::backdrop{background:#0009}
 #vista{width:110px;border-radius:6px}
-#acceso{max-width:380px}
+#acceso,#recuperar{max-width:400px}
+.auth-card{background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:20px;margin-top:16px}
+.auth-tabs{display:flex;gap:4px;background:var(--fondo);padding:4px;border-radius:10px;margin-bottom:14px}
+.auth-tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;font-weight:600;color:var(--suave)}
+.auth-tabs button.activo{background:var(--caja);color:var(--texto);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.auth-msg{font-size:14px;padding:10px 12px;border-radius:8px;margin:10px 0;background:var(--fondo);border:1px solid var(--linea);line-height:1.4}
 /* Selector Agregar por: ISBN / Autor-Título */
 .modo-bar{display:flex;align-items:center;gap:10px;background:var(--color);color:#fff;padding:10px 12px;border-radius:10px;margin:8px 0 12px}
 .modo-bar span{font-size:14px;font-weight:600;white-space:nowrap}
@@ -100,15 +108,40 @@ dialog::backdrop{background:#0009}
 <span class="logo-sub">Books Catalog</span>
 </div>
 </div>
-<button id="salir" hidden>Salir</button>
+<div class="user-bar" id="userBar" hidden>
+<span id="userMail" class="user-mail"></span>
+<button id="salir">Salir</button>
+</div>
 </header>
 
 <main id="acceso" hidden>
+<div class="auth-card">
+<div class="auth-tabs">
+<button type="button" id="tabEntrar" class="activo">Entrar</button>
+<button type="button" id="tabRegistro">Crear cuenta</button>
+</div>
 <form id="formAcceso">
 <label>Correo<input id="correo" type="email" autocomplete="email" required></label>
-<label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
-<button class="principal">Entrar</button>
+<label>Contraseña<input id="clave" type="password" autocomplete="current-password" minlength="6" required></label>
+<label id="wrapClave2" hidden>Confirmar contraseña<input id="clave2" type="password" autocomplete="new-password" minlength="6"></label>
+<div id="authMsg" class="auth-msg" hidden></div>
+<button id="btnAuth" class="principal" style="width:100%;margin-top:8px">Entrar</button>
 </form>
+<div style="text-align:center;margin-top:10px">
+<button type="button" id="olvideClave" class="enlace">¿Olvidaste tu contraseña?</button>
+</div>
+</div>
+</main>
+
+<main id="recuperar" hidden>
+<div class="auth-card">
+<h2 style="margin-top:0">Nueva contraseña</h2>
+<form id="formNuevaClave">
+<label>Nueva contraseña (mín. 6 caracteres)<input id="nuevaClave" type="password" autocomplete="new-password" minlength="6" required></label>
+<label>Confirmar nueva contraseña<input id="nuevaClave2" type="password" autocomplete="new-password" minlength="6" required></label>
+<button id="btnGuardarClave" class="principal" style="width:100%;margin-top:8px">Guardar contraseña</button>
+</form>
+</div>
 </main>
 
 <main id="app" hidden>
@@ -258,12 +291,31 @@ const ordenesValidos = ["titulo-asc","titulo-desc","autor-asc","autor-desc","ubi
 let usuario, libros = [], actual = null, caratula = null, archivo = null, camara = null, ultimoLoteIds = [];
 let buscandoCaratulas = false, cancelarBusqueda = false;
 let archivoEstante = null, detectadosEstante = [];
+let modoAuth = "entrar", enRecuperacion = false;
 
 const revisar = r => { if (r.error) throw r.error; return r.data; };
 const intentar = fn => async e => {
 e?.preventDefault();
 try { await fn(e); } catch (err) { alert("Error: " + (err.message || err)); }
 };
+
+function mostrarMensajeAuth(texto) {
+$("authMsg").textContent = texto || "";
+$("authMsg").hidden = !texto;
+}
+
+function cambiarModoAuth(modo) {
+modoAuth = modo;
+const esRegistro = modo === "registro";
+$("tabEntrar").classList.toggle("activo", !esRegistro);
+$("tabRegistro").classList.toggle("activo", esRegistro);
+$("wrapClave2").hidden = !esRegistro;
+$("clave2").required = esRegistro;
+$("clave").autocomplete = esRegistro ? "new-password" : "current-password";
+$("btnAuth").textContent = esRegistro ? "Crear cuenta" : "Entrar";
+$("olvideClave").hidden = esRegistro;
+mostrarMensajeAuth("");
+}
 
 function aplicarVista(v) {
 const modo = ["auto","cols-2","cols-3","cols-4","mosaico"].includes(v) ? v : "auto";
@@ -296,13 +348,24 @@ return cmp !== 0 ? cmp : compararTexto(a.titulo, b.titulo);
 });
 }
 
+db.auth.onAuthStateChange(event => {
+if (event === "PASSWORD_RECOVERY") {
+enRecuperacion = true;
+$("acceso").hidden = $("app").hidden = $("userBar").hidden = true;
+$("recuperar").hidden = false;
+}
+});
+
 async function iniciar() {
 try { aplicarVista(localStorage.getItem("rovi_vista") || "auto"); } catch { aplicarVista("auto"); }
 try { aplicarOrden(localStorage.getItem("rovi_orden") || "titulo-asc"); } catch { aplicarOrden("titulo-asc"); }
+if (enRecuperacion) return;
 const { session } = revisar(await db.auth.getSession());
 usuario = session?.user;
+$("recuperar").hidden = true;
 $("acceso").hidden = !!usuario;
-$("app").hidden = $("salir").hidden = !usuario;
+$("app").hidden = $("userBar").hidden = !usuario;
+$("userMail").textContent = usuario?.email || "";
 if (usuario) await cargar();
 }
 
@@ -448,7 +511,6 @@ caratula: d.cover_i > 0 ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jp
 };
 }).filter(x => x.titulo);
 
-// Intercalar resultados de ambas bases
 const combinados = [];
 const maxLen = Math.max(listaG.length, listaOL.length);
 for (let i = 0; i < maxLen; i++) {
@@ -997,14 +1059,70 @@ alert("Biblioteca vaciada correctamente.");
 });
 // --- Fin importador y borrado ---
 
+// --- Autenticación (Entrar, Registro, Recuperar clave) ---
+$("tabEntrar").onclick = () => cambiarModoAuth("entrar");
+$("tabRegistro").onclick = () => cambiarModoAuth("registro");
+
 $("formAcceso").onsubmit = intentar(async () => {
-revisar(await db.auth.signInWithPassword({ email: $("correo").value, password: $("clave").value }));
+const email = $("correo").value.trim();
+const password = $("clave").value;
+const btn = $("btnAuth");
+mostrarMensajeAuth("");
+btn.disabled = true;
+
+try {
+if (modoAuth === "registro") {
+if (password !== $("clave2").value) throw new Error("Las contraseñas no coinciden.");
+const data = revisar(await db.auth.signUp({
+email,
+password,
+options: { emailRedirectTo: location.origin + location.pathname }
+}));
+if (data.session) {
 await iniciar();
+} else {
+mostrarMensajeAuth("¡Cuenta creada! Revisa tu correo electrónico para confirmar tu cuenta y luego inicia sesión.");
+$("formAcceso").reset();
+}
+} else {
+revisar(await db.auth.signInWithPassword({ email, password }));
+await iniciar();
+}
+} finally {
+btn.disabled = false;
+}
 });
+
+$("olvideClave").onclick = intentar(async () => {
+const email = $("correo").value.trim() || prompt("Escribe tu correo electrónico para enviarte el enlace de recuperación:");
+if (!email) return;
+revisar(await db.auth.resetPasswordForEmail(email.trim(), {
+redirectTo: location.origin + location.pathname
+}));
+mostrarMensajeAuth(`Te enviamos un enlace a ${email.trim()} para restablecer tu contraseña.`);
+});
+
+$("formNuevaClave").onsubmit = intentar(async () => {
+const p1 = $("nuevaClave").value, p2 = $("nuevaClave2").value;
+if (p1 !== p2) throw new Error("Las contraseñas no coinciden.");
+$("btnGuardarClave").disabled = true;
+try {
+revisar(await db.auth.updateUser({ password: p1 }));
+enRecuperacion = false;
+alert("Contraseña actualizada correctamente.");
+history.replaceState(null, "", location.pathname);
+await iniciar();
+} finally {
+$("btnGuardarClave").disabled = false;
+}
+});
+
 $("salir").onclick = intentar(async () => {
 revisar(await db.auth.signOut());
 location.reload();
 });
+// --- Fin autenticación ---
+
 $("nuevo").onclick = () => abrir(null);
 $("tabIsbn").onclick = () => cambiarModoAgregar("isbn");
 $("tabTitulo").onclick = () => cambiarModoAgregar("titulo");
