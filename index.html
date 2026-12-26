@@ -55,10 +55,25 @@ img.tapa{object-fit:cover;padding:0}
 .libro b{margin-top:6px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .libro small{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 small,#total{color:var(--suave)}
-dialog{width:min(540px,94vw);max-height:92vh;overflow:auto;border:0;border-radius:14px;background:var(--fondo);color:var(--texto)}
+dialog{width:min(560px,94vw);max-height:92vh;overflow:auto;border:0;border-radius:14px;background:var(--fondo);color:var(--texto)}
 dialog::backdrop{background:#0009}
 #vista{width:110px;border-radius:6px}
 #acceso{max-width:380px}
+/* Selector Agregar por: ISBN / Autor-Título */
+.modo-bar{display:flex;align-items:center;gap:10px;background:var(--color);color:#fff;padding:10px 12px;border-radius:10px;margin:8px 0 12px}
+.modo-bar span{font-size:14px;font-weight:600;white-space:nowrap}
+.modo-tabs{display:flex;flex:1;background:rgba(0,0,0,.22);border-radius:8px;padding:3px;gap:3px}
+.modo-tabs button{flex:1;border:0;background:transparent;color:#fff;padding:7px 10px;border-radius:6px;font-size:14px;font-weight:600}
+.modo-tabs button.activo{background:#fff;color:var(--color)}
+#resultadosOnline{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px;max-height:300px;overflow:auto}
+.res-libro{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--linea);border-radius:10px;background:var(--caja)}
+.res-tapa{width:46px;height:68px;flex-shrink:0;border-radius:5px;background:var(--color);color:#fff;object-fit:cover;display:grid;place-items:center;font-size:10px;text-align:center;padding:3px}
+.res-info{flex:1;min-width:0}
+.res-info b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res-info small{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.res-fuente{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:var(--fondo);border:1px solid var(--linea);color:var(--suave);margin-top:4px}
+.res-acciones{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.res-acciones button{padding:6px 10px;font-size:12px;white-space:nowrap}
 /* Escáner de estante */
 #estantePreviewWrap{position:relative;margin:10px 0;border-radius:10px;overflow:hidden;background:#000;line-height:0}
 #estantePreview{width:100%;max-height:300px;object-fit:contain;display:block}
@@ -146,12 +161,35 @@ dialog::backdrop{background:#0009}
 <dialog id="ventana">
 <form id="formLibro">
 <h2 id="tituloVentana"></h2>
+
+<div class="modo-bar" id="modoBar">
+<span>Agregar por:</span>
+<div class="modo-tabs">
+<button type="button" id="tabIsbn" class="activo">ISBN</button>
+<button type="button" id="tabTitulo">Autor / Título</button>
+</div>
+</div>
+
+<div id="panelIsbn">
 <label>ISBN<input name="isbn" inputmode="text"></label>
 <div class="fila">
 <button type="button" id="escanear">Escanear</button>
 <button type="button" id="completar">Buscar datos</button>
 </div>
 <div id="lector"></div>
+</div>
+
+<div id="panelTitulo" hidden>
+<label>Buscar por autor, título, editorial o año
+<div class="fila" style="margin:4px 0 0">
+<input id="buscarOnlineInput" type="search" placeholder="Ej.: Cien años de soledad García Márquez">
+<button type="button" id="buscarOnlineBtn" class="principal" style="flex:0 0 auto;min-width:100px">Buscar</button>
+</div>
+</label>
+<div id="estadoOnline" class="nota-api">Busca en Google Books y Open Library para agregar automáticamente.</div>
+<div id="resultadosOnline"></div>
+</div>
+
 <img id="vista" alt="Carátula" hidden>
 <label>Foto de la carátula<input id="foto" type="file" accept="image/*"></label>
 <button type="button" id="quitarFoto" hidden>Quitar carátula</button>
@@ -319,11 +357,27 @@ $("vista").hidden = $("quitarFoto").hidden = !url;
 if (url) $("vista").src = url; else $("vista").removeAttribute("src");
 }
 
+function cambiarModoAgregar(modo) {
+const esTitulo = modo === "titulo";
+$("tabIsbn").classList.toggle("activo", !esTitulo);
+$("tabTitulo").classList.toggle("activo", esTitulo);
+$("panelIsbn").hidden = esTitulo;
+$("panelTitulo").hidden = !esTitulo;
+if (esTitulo) {
+pararCamara();
+setTimeout(() => $("buscarOnlineInput").focus(), 40);
+}
+}
+
 function abrir(libro) {
 actual = libro;
 archivo = null;
 caratula = libro?.caratula || null;
 form.reset();
+$("buscarOnlineInput").value = "";
+$("resultadosOnline").replaceChildren();
+$("estadoOnline").textContent = "Busca en Google Books y Open Library para agregar automáticamente.";
+cambiarModoAgregar("isbn");
 if (libro) {
 campos.forEach(c => form.elements[c].value = libro[c] ?? "");
 form.elements.fecha_lectura.value = libro.fecha_lectura || "";
@@ -339,6 +393,154 @@ const c = camara;
 camara = null;
 if (c) { try { await c.stop(); c.clear(); } catch {} }
 }
+
+// --- Buscador online por Autor / Título / Editorial / Año ---
+async function buscarOnlineMulti() {
+const q = $("buscarOnlineInput").value.trim();
+if (!q) return;
+
+const btn = $("buscarOnlineBtn");
+btn.disabled = true;
+btn.textContent = "Buscando...";
+$("estadoOnline").textContent = "Consultando Google Books y Open Library...";
+$("resultadosOnline").replaceChildren();
+
+try {
+const [resGoogle, resOL] = await Promise.all([
+fetch("https://www.googleapis.com/books/v1/volumes?maxResults=10&q=" + encodeURIComponent(q))
+.then(r => r.ok ? r.json() : { items: [] })
+.catch(() => ({ items: [] })),
+fetch("https://openlibrary.org/search.json?" + new URLSearchParams({
+q, limit: 10, fields: "title,author_name,publisher,first_publish_year,isbn,cover_i,subject"
+}))
+.then(r => r.ok ? r.json() : { docs: [] })
+.catch(() => ({ docs: [] }))
+]);
+
+const listaG = (resGoogle.items || []).map(it => {
+const v = it.volumeInfo || {};
+const ids = v.industryIdentifiers || [];
+const isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "ISBN_10"))?.identifier || null;
+const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail;
+return {
+fuente: "Google Books",
+isbn,
+titulo: v.title || null,
+autor: v.authors?.join(", ") || null,
+editorial: v.publisher || null,
+anio: extraerAnio(v.publishedDate),
+genero: v.categories?.[0] || null,
+caratula: img ? img.replace(/^http:\/\//i, "https://") : null
+};
+}).filter(x => x.titulo);
+
+const listaOL = (resOL.docs || []).map(d => {
+const isbn = (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || d.isbn?.[0] || null;
+return {
+fuente: "Open Library",
+isbn,
+titulo: d.title || null,
+autor: d.author_name?.join(", ") || null,
+editorial: d.publisher?.[0] || null,
+anio: d.first_publish_year || null,
+genero: d.subject?.[0] || null,
+caratula: d.cover_i > 0 ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : null
+};
+}).filter(x => x.titulo);
+
+// Intercalar resultados de ambas bases
+const combinados = [];
+const maxLen = Math.max(listaG.length, listaOL.length);
+for (let i = 0; i < maxLen; i++) {
+if (listaG[i]) combinados.push(listaG[i]);
+if (listaOL[i]) combinados.push(listaOL[i]);
+}
+
+if (!combinados.length) {
+$("estadoOnline").textContent = "No encontré resultados. Prueba con menos palabras o solo el título.";
+return;
+}
+
+$("estadoOnline").textContent = `${combinados.length} resultados encontrados. Toca "+ Agregar" para guardarlo directo o "Rellenar" para editarlo antes:`;
+pintarResultadosOnline(combinados);
+} finally {
+btn.disabled = false;
+btn.textContent = "Buscar";
+}
+}
+
+function pintarResultadosOnline(lista) {
+$("resultadosOnline").replaceChildren(...lista.map(item => {
+const card = crear("div", "", "res-libro");
+let tapa;
+if (item.caratula) {
+tapa = crear("img", "", "res-tapa");
+tapa.src = item.caratula;
+tapa.alt = "";
+tapa.loading = "lazy";
+tapa.onerror = () => tapa.replaceWith(crear("div", "Sin tapa", "res-tapa"));
+} else {
+tapa = crear("div", "Sin tapa", "res-tapa");
+}
+
+const info = crear("div", "", "res-info");
+const meta = [item.editorial, item.anio, item.isbn ? `ISBN: ${item.isbn}` : null].filter(Boolean).join(" · ");
+info.append(
+crear("b", item.titulo),
+crear("small", item.autor || "Autor desconocido"),
+meta ? crear("small", meta) : crear("small", ""),
+crear("span", item.fuente, "res-fuente")
+);
+
+const acc = crear("div", "", "res-acciones");
+const btnAdd = crear("button", "+ Agregar", "principal");
+btnAdd.type = "button";
+btnAdd.onclick = intentar(async () => {
+btnAdd.disabled = true;
+btnAdd.textContent = "Guardando...";
+try {
+const datos = {
+isbn: item.isbn || null,
+titulo: item.titulo,
+autor: item.autor || null,
+editorial: item.editorial || null,
+anio: item.anio || null,
+genero: item.genero || null,
+estado: "Por leer",
+caratula: item.caratula || null
+};
+revisar(await db.from("libros").insert(datos));
+await cargar();
+btnAdd.textContent = "✓ Agregado";
+} catch (err) {
+btnAdd.disabled = false;
+btnAdd.textContent = "+ Agregar";
+throw err;
+}
+});
+
+const btnFill = crear("button", "Rellenar", "");
+btnFill.type = "button";
+btnFill.onclick = () => {
+form.elements.isbn.value = item.isbn || "";
+form.elements.titulo.value = item.titulo || "";
+form.elements.autor.value = item.autor || "";
+form.elements.editorial.value = item.editorial || "";
+form.elements.anio.value = item.anio || "";
+form.elements.genero.value = item.genero || "";
+archivo = null;
+caratula = item.caratula || null;
+mostrarTapa(caratula);
+$("resultadosOnline").replaceChildren();
+$("estadoOnline").textContent = "Datos cargados abajo. Puedes completar ubicación o notas y pulsar Guardar.";
+};
+
+acc.append(btnAdd, btnFill);
+card.append(tapa, info, acc);
+return card;
+}));
+}
+// --- Fin buscador online ---
 
 async function completar() {
 const isbn = form.elements.isbn.value.replace(/[^0-9Xx]/g, "");
@@ -804,6 +1006,15 @@ revisar(await db.auth.signOut());
 location.reload();
 });
 $("nuevo").onclick = () => abrir(null);
+$("tabIsbn").onclick = () => cambiarModoAgregar("isbn");
+$("tabTitulo").onclick = () => cambiarModoAgregar("titulo");
+$("buscarOnlineBtn").onclick = intentar(buscarOnlineMulti);
+$("buscarOnlineInput").onkeydown = e => {
+if (e.key === "Enter") {
+e.preventDefault();
+intentar(buscarOnlineMulti)();
+}
+};
 $("buscar").oninput = $("filtro").onchange = pintar;
 $("ordenar").onchange = e => { aplicarOrden(e.target.value); pintar(); };
 $("vistaLista").onchange = e => aplicarVista(e.target.value);
