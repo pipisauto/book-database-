@@ -122,6 +122,15 @@ dialog::backdrop{background:#0009}
 <option>Por leer</option><option>Leyendo</option>
 <option>Leído</option><option>Prestado</option>
 </select>
+<select id="ordenar" aria-label="Ordenar libros">
+<option value="titulo-asc">Orden: Título (A–Z)</option>
+<option value="titulo-desc">Orden: Título (Z–A)</option>
+<option value="autor-asc">Orden: Autor (A–Z)</option>
+<option value="autor-desc">Orden: Autor (Z–A)</option>
+<option value="ubicacion-asc">Orden: Estante / Ubicación</option>
+<option value="fecha_lectura-desc">Orden: Lectura (recientes)</option>
+<option value="fecha_lectura-asc">Orden: Lectura (antiguas)</option>
+</select>
 <select id="vistaLista" aria-label="Diseño de vista">
 <option value="auto">Vista: Auto</option>
 <option value="cols-2">2 por fila</option>
@@ -153,11 +162,14 @@ dialog::backdrop{background:#0009}
 <label>Año<input name="anio" type="number"></label>
 <label>Género<input name="genero"></label>
 </div>
-<label>Ubicación<input name="ubicacion" placeholder="Ej.: Sala, estante 2"></label>
+<label>Ubicación / Estante<input name="ubicacion" placeholder="Ej.: Sala, estante 2"></label>
+<div class="fila">
 <label>Estado<select name="estado">
 <option>Por leer</option><option>Leyendo</option>
 <option>Leído</option><option>Prestado</option>
 </select></label>
+<label>Fecha de lectura<input name="fecha_lectura" type="date"></label>
+</div>
 <label>Notas<textarea name="notas" rows="3"></textarea></label>
 <div class="fila">
 <button type="button" id="cancelar">Cancelar</button>
@@ -204,6 +216,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const form = $("formLibro");
 const campos = ["isbn","titulo","autor","editorial","anio","genero","ubicacion","estado","notas"];
+const ordenesValidos = ["titulo-asc","titulo-desc","autor-asc","autor-desc","ubicacion-asc","fecha_lectura-desc","fecha_lectura-asc"];
 let usuario, libros = [], actual = null, caratula = null, archivo = null, camara = null, ultimoLoteIds = [];
 let buscandoCaratulas = false, cancelarBusqueda = false;
 let archivoEstante = null, detectadosEstante = [];
@@ -221,8 +234,33 @@ $("lista").className = modo === "auto" ? "" : modo;
 try { localStorage.setItem("rovi_vista", modo); } catch {}
 }
 
+function aplicarOrden(o) {
+const orden = ordenesValidos.includes(o) ? o : "titulo-asc";
+$("ordenar").value = orden;
+try { localStorage.setItem("rovi_orden", orden); } catch {}
+}
+
+function compararTexto(a, b) {
+return String(a || "").localeCompare(String(b || ""), "es", { sensitivity: "base", numeric: true });
+}
+
+function ordenarLista(arr) {
+const [campo, dir] = ($("ordenar").value || "titulo-asc").split("-");
+const mult = dir === "desc" ? -1 : 1;
+return [...arr].sort((a, b) => {
+const va = (a[campo] ?? "").toString().trim();
+const vb = (b[campo] ?? "").toString().trim();
+if (!va && !vb) return compararTexto(a.titulo, b.titulo);
+if (!va) return 1;
+if (!vb) return -1;
+const cmp = compararTexto(va, vb) * mult;
+return cmp !== 0 ? cmp : compararTexto(a.titulo, b.titulo);
+});
+}
+
 async function iniciar() {
 try { aplicarVista(localStorage.getItem("rovi_vista") || "auto"); } catch { aplicarVista("auto"); }
+try { aplicarOrden(localStorage.getItem("rovi_orden") || "titulo-asc"); } catch { aplicarOrden("titulo-asc"); }
 const { session } = revisar(await db.auth.getSession());
 usuario = session?.user;
 $("acceso").hidden = !!usuario;
@@ -253,8 +291,9 @@ function pintar() {
 const normal = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const q = normal($("buscar").value.trim()), estado = $("filtro").value;
 $("limpiarBuscar").hidden = !$("buscar").value;
-const visibles = libros.filter(l => (!estado || l.estado === estado) &&
-normal([l.titulo,l.autor,l.isbn,l.editorial,l.genero,l.ubicacion].join(" ")).includes(q));
+const filtrados = libros.filter(l => (!estado || l.estado === estado) &&
+normal([l.titulo,l.autor,l.isbn,l.editorial,l.genero,l.ubicacion,l.fecha_lectura].join(" ")).includes(q));
+const visibles = ordenarLista(filtrados);
 $("total").textContent = `${visibles.length} de ${libros.length} libros`;
 $("lista").replaceChildren(...visibles.map(l => {
 const b = crear("button", "", "libro");
@@ -268,7 +307,8 @@ tapa.alt = "";
 tapa.onerror = () => tapa.replaceWith(sinTapa());
 tapa.src = l.caratula;
 }
-b.append(tapa, crear("b", l.titulo), crear("small", l.autor), crear("small", l.estado));
+const subEstado = l.fecha_lectura ? `${l.estado} · ${l.fecha_lectura}` : l.estado;
+b.append(tapa, crear("b", l.titulo), crear("small", l.autor), crear("small", subEstado));
 b.onclick = () => abrir(l);
 return b;
 }));
@@ -284,7 +324,10 @@ actual = libro;
 archivo = null;
 caratula = libro?.caratula || null;
 form.reset();
-if (libro) campos.forEach(c => form.elements[c].value = libro[c] ?? "");
+if (libro) {
+campos.forEach(c => form.elements[c].value = libro[c] ?? "");
+form.elements.fecha_lectura.value = libro.fecha_lectura || "";
+}
 $("tituloVentana").textContent = libro ? "Editar libro" : "Agregar libro";
 $("eliminar").hidden = !libro;
 mostrarTapa(caratula);
@@ -762,6 +805,7 @@ location.reload();
 });
 $("nuevo").onclick = () => abrir(null);
 $("buscar").oninput = $("filtro").onchange = pintar;
+$("ordenar").onchange = e => { aplicarOrden(e.target.value); pintar(); };
 $("vistaLista").onchange = e => aplicarVista(e.target.value);
 $("limpiarBuscar").onclick = () => { $("buscar").value = ""; pintar(); $("buscar").focus(); };
 $("cancelar").onclick = () => $("ventana").close();
@@ -800,6 +844,8 @@ $("guardar").disabled = true;
 try {
 const datos = {};
 campos.forEach(c => datos[c] = form.elements[c].value.trim() || null);
+const fechaLectura = form.elements.fecha_lectura.value.trim() || null;
+if (fechaLectura || (actual && "fecha_lectura" in actual)) datos.fecha_lectura = fechaLectura;
 if (!datos.titulo) throw new Error("Falta el título.");
 if (datos.anio) datos.anio = Number(datos.anio);
 if (archivo) {
