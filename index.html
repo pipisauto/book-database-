@@ -67,6 +67,14 @@ dialog::backdrop{background:#0009}
 .auth-tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;font-weight:600;color:var(--suave)}
 .auth-tabs button.activo{background:var(--caja);color:var(--texto);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .auth-msg{font-size:14px;padding:10px 12px;border-radius:8px;margin:10px 0;background:var(--fondo);border:1px solid var(--linea);line-height:1.4}
+/* Cabecera de diálogo con botón de información */
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.dialog-head h2{margin:0}
+.btn-info{width:30px;height:30px;padding:0;border-radius:999px;font-weight:700;font-style:italic;font-family:Georgia,serif;font-size:16px;line-height:1;display:grid;place-items:center;flex-shrink:0;border:1.5px solid var(--color);color:var(--color);background:var(--caja)}
+.btn-info[aria-expanded="true"]{background:var(--color);color:#fff}
+.info-box{background:var(--caja);border:1px solid var(--linea);border-left:4px solid var(--color);border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--texto)}
+.info-box ul{margin:6px 0 0;padding-left:18px}
+.info-box li{margin:4px 0}
 /* Selector Agregar por: ISBN / Autor-Título */
 .modo-bar{display:flex;align-items:center;gap:10px;background:var(--color);color:#fff;padding:10px 12px;border-radius:10px;margin:8px 0 12px}
 .modo-bar span{font-size:14px;font-weight:600;white-space:nowrap}
@@ -282,7 +290,19 @@ dialog::backdrop{background:#0009}
 </dialog>
 
 <dialog id="ventanaDescubrir">
+<div class="dialog-head">
 <h2>✨ Descubrir libros</h2>
+<button type="button" id="infoDescubrirBtn" class="btn-info" aria-label="Cómo funciona Descubrir" aria-expanded="false" title="Cómo funciona">i</button>
+</div>
+<div id="infoDescubrirBox" class="info-box" hidden>
+<b>¿Cómo funciona Descubrir?</b>
+<ul>
+<li><b>Modo Automático:</b> Analiza tus libros marcados como <i>Leído</i> (o toda tu biblioteca si aún tienes menos de 3 leídos), detecta tus autores y géneros más frecuentes y busca libros similares en Google Books sin necesidad de clave.</li>
+<li><b>Modo Con IA (Gemini):</b> Envía una muestra de tus lecturas a Gemini (usando tu misma clave del escáner de estante) para recomendarte 8 libros variados de otros autores y explicar por qué podrían gustarte.</li>
+<li><b>Sin repetidos:</b> Descarta automáticamente los libros que ya tienes en tu biblioteca.</li>
+<li><b>+ Quiero leer:</b> Guarda cualquier recomendación directo en tu catálogo con estado <i>Por leer</i> y su carátula.</li>
+</ul>
+</div>
 <div class="modo-bar">
 <span>Modo:</span>
 <div class="modo-tabs">
@@ -698,6 +718,8 @@ pintarSugerencias(enriquecidos);
 
 $("descubrirBtn").onclick = () => {
 if (!libros.length) return alert("Agrega algunos libros primero para que pueda recomendarte lecturas.");
+$("infoDescubrirBox").hidden = true;
+$("infoDescubrirBtn").setAttribute("aria-expanded", "false");
 $("resultadosDescubrir").replaceChildren();
 $("estadoDescubrir").textContent = "Elige el modo y pulsa 'Buscar sugerencias'.";
 cambiarModoDescubrir("auto");
@@ -708,6 +730,12 @@ $("generarDescubrir").textContent = "Buscando...";
 try { await descubrirAutomatico(); }
 finally { $("generarDescubrir").disabled = false; $("generarDescubrir").textContent = "Otras sugerencias"; }
 })();
+};
+
+$("infoDescubrirBtn").onclick = () => {
+const visible = !$("infoDescubrirBox").hidden;
+$("infoDescubrirBox").hidden = visible;
+$("infoDescubrirBtn").setAttribute("aria-expanded", String(!visible));
 };
 
 $("tabDescAuto").onclick = () => cambiarModoDescubrir("auto");
