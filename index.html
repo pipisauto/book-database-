@@ -64,7 +64,7 @@ button:disabled{opacity:.5}
 .peligro{color:#cf4436}
 .enlace{border:0;background:none;color:var(--color);padding:6px 0;font-size:14px;text-decoration:underline;width:auto}
 .fila{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.fila>*{flex:1;min-width:140px}
+.fila>*{flex:1;min-width:130px}
 .buscador{position:relative;flex:2;min-width:220px}
 .buscador svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--suave);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .buscador input{padding-left:38px;padding-right:36px}
@@ -102,7 +102,7 @@ dialog::backdrop{background:#0009}
 .auth-msg{font-size:14px;padding:10px 12px;border-radius:8px;margin:10px 0;background:var(--fondo);border:1px solid var(--linea);line-height:1.4}
 /* Barra superior con botón Volver */
 .dialog-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--linea);flex-wrap:wrap}
-.dialog-nav-acciones{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dialog-nav-acciones{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sel-idioma{width:auto;padding:6px 10px;font-size:13px;border-radius:8px}
 .btn-volver{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--color);padding:6px 10px 6px 2px;font-size:15px;font-weight:600;border-radius:8px;width:auto}
 .btn-volver:hover{background:var(--caja)}
@@ -147,7 +147,8 @@ img.det-tapa{padding:0}
 .det-aut{color:var(--suave);font-size:14px;margin-top:4px}
 .det-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .det-chip{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--caja);border:1px solid var(--linea);color:var(--texto)}
-.det-sinopsis{background:var(--caja);border:1px solid var(--linea);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.55;margin:12px 0;white-space:pre-line;max-height:240px;overflow:auto}
+.det-sinopsis-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.det-sinopsis{background:var(--caja);border:1px solid var(--linea);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.55;margin:8px 0 12px;white-space:pre-line;max-height:240px;overflow:auto}
 /* Selector Agregar por: ISBN / Autor-Título */
 .modo-bar{display:flex;align-items:center;gap:10px;background:var(--color);color:#fff;padding:10px 12px;border-radius:10px;margin:8px 0 12px}
 .modo-bar span{font-size:14px;font-weight:600;white-space:nowrap}
@@ -352,7 +353,7 @@ Mis libros
 <li><b>Superventas y Categorías:</b> Explora los libros más populares en cada categoría tocando los círculos.</li>
 <li><b>Para ti:</b> Analiza tus libros marcados como <i>Leído</i> (o toda tu biblioteca) y busca autores y géneros afines automáticamente.</li>
 <li><b>Con IA (Gemini):</b> Recomienda 9 libros variados de otros autores explicando por qué podrían gustarte (usa tu clave API de Gemini).</li>
-<li><b>Ver detalles:</b> Toca cualquier portada o título para leer su sinopsis, cantidad de páginas, editorial o verlo en Amazon / Kindle.</li>
+<li><b>Ver detalles:</b> Toca cualquier portada o título para leer su sinopsis (Google Books, Wikipedia o IA), páginas, o abrirlo en Goodreads y Amazon / Kindle.</li>
 </ul>
 </div>
 
@@ -431,12 +432,15 @@ Volver
 </div>
 </div>
 <div id="detMotivo" class="info-box" hidden style="margin-bottom:10px"></div>
-<div style="font-size:13px;font-weight:700;color:var(--suave);text-transform:uppercase;letter-spacing:.06em">Resumen / Sinopsis</div>
+<div class="det-sinopsis-head">
+<span style="font-size:13px;font-weight:700;color:var(--suave);text-transform:uppercase;letter-spacing:.06em">Resumen / Sinopsis</span>
+<button type="button" id="detSinopsisIABtn" hidden style="padding:5px 10px;font-size:12px">✨ Sinopsis con IA</button>
+</div>
 <div id="detSinopsis" class="det-sinopsis"></div>
 <div class="fila">
 <button type="button" id="detAgregarBtn" class="principal">+ Quiero leer</button>
+<button type="button" id="detGoodreadsBtn">📚 Goodreads</button>
 <button type="button" id="detAmazonBtn">🛒 Amazon / Kindle</button>
-<button type="button" id="detCerrarBtn">Cerrar</button>
 </div>
 </dialog>
 
@@ -478,8 +482,9 @@ Mis libros
 Mis libros
 </button>
 <div class="dialog-nav-acciones">
-<button type="button" id="amazonLibro" hidden style="padding:7px 10px;font-size:13px">🛒 Amazon / Kindle</button>
-<button type="button" id="compartirLibro" hidden style="padding:7px 10px;font-size:13px">📤 Compartir</button>
+<button type="button" id="goodreadsLibro" hidden style="padding:7px 9px;font-size:13px">📚 Goodreads</button>
+<button type="button" id="amazonLibro" hidden style="padding:7px 9px;font-size:13px">🛒 Amazon</button>
+<button type="button" id="compartirLibro" hidden style="padding:7px 9px;font-size:13px">📤 Compartir</button>
 </div>
 </div>
 <h2 id="tituloVentana" style="margin-top:0"></h2>
@@ -608,6 +613,13 @@ if (!q) return;
 const params = new URLSearchParams({ k: q });
 if (AMAZON_TAG) params.set("tag", AMAZON_TAG);
 window.open(`https://www.${AMAZON_DOMINIO}/s?${params.toString()}`, "_blank", "noopener");
+}
+
+function abrirEnGoodreads(libro) {
+const isbn = String(libro?.isbn || "").replace(/[^0-9Xx]/g, "");
+const q = isbn || [libro?.titulo, libro?.autor].filter(Boolean).join(" ").trim();
+if (!q) return;
+window.open(`https://www.goodreads.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener");
 }
 
 // --- Suscripción ---
@@ -870,6 +882,7 @@ $("tituloVentana").textContent = libro ? "Editar libro" : "Agregar libro";
 $("eliminar").hidden = !libro;
 $("compartirLibro").hidden = !libro;
 $("amazonLibro").hidden = !libro;
+$("goodreadsLibro").hidden = !libro;
 mostrarTapa(caratula);
 $("ventana").showModal();
 }
@@ -880,14 +893,18 @@ camara = null;
 if (c) { try { await c.stop(); c.clear(); } catch {} }
 }
 
-// --- Botón Amazon / Kindle en ficha de libro ---
-$("amazonLibro").onclick = () => {
-abrirEnAmazon({
+// --- Botones Amazon y Goodreads en ficha de libro ---
+$("amazonLibro").onclick = () => abrirEnAmazon({
 titulo: form.elements.titulo.value.trim(),
 autor: form.elements.autor.value.trim(),
 isbn: form.elements.isbn.value.trim()
 });
-};
+
+$("goodreadsLibro").onclick = () => abrirEnGoodreads({
+titulo: form.elements.titulo.value.trim(),
+autor: form.elements.autor.value.trim(),
+isbn: form.elements.isbn.value.trim()
+});
 
 // --- Compartir libro en redes sociales ---
 $("compartirLibro").onclick = intentar(async () => {
@@ -1032,7 +1049,6 @@ motivo
 function extraerEdicionEspanolOL(d, generoFallback = null, motivo = null) {
 const eds = d.editions?.docs || [];
 const edEs = eds.find(e => Array.isArray(e.language) && e.language.includes("spa")) || null;
-// Si no hay edición española explícita y el título parece inglés, descartar
 if (!edEs) return null;
 const isbn = (edEs.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || edEs.isbn?.[0] || null;
 const coverId = edEs.cover_i > 0 ? edEs.cover_i : null;
@@ -1049,6 +1065,28 @@ idioma: "es",
 caratula: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg` : null,
 motivo
 };
+}
+
+async function buscarSinopsisWikipedia(titulo, autor, lang = "es") {
+try {
+const q = autor ? `${titulo} ${autor.split(",")[0]} libro` : `${titulo} libro`;
+const rSearch = await fetch(
+`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&format=json&origin=*&srsearch=${encodeURIComponent(q)}`
+);
+if (!rSearch.ok) return null;
+const hits = (await rSearch.json()).query?.search || [];
+const normTit = normalizar(titulo);
+const elegido = hits.find(h => {
+const ht = normalizar(h.title);
+return ht === normTit || ht.includes(normTit) || normTit.includes(ht);
+});
+if (!elegido) return null;
+const rSum = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(elegido.title)}`);
+if (!rSum.ok) return null;
+const sum = await rSum.json();
+if (sum.extract && sum.extract.length > 60) return `${sum.extract}\n\n(Fuente: Wikipedia)`;
+} catch {}
+return null;
 }
 
 function pintarChipsDetalle(item) {
@@ -1089,8 +1127,9 @@ $("detMotivo").hidden = true;
 const btnDet = $("detAgregarBtn");
 btnDet.disabled = !!item._agregado;
 btnDet.textContent = item._agregado ? "✓ Agregado" : "+ Quiero leer";
+$("detSinopsisIABtn").hidden = !!item.descripcion;
 
-$("detSinopsis").textContent = item.descripcion || "Cargando resumen y cantidad de páginas...";
+$("detSinopsis").textContent = item.descripcion || "Buscando sinopsis y cantidad de páginas...";
 $("ventanaDetalleDescubrir").showModal();
 
 if (item.descripcion && item.paginas) return;
@@ -1100,16 +1139,17 @@ const prefiereES = item.idioma?.startsWith("es") || idiomaDescubrir === "es";
 const langQ = prefiereES ? "&langRestrict=es" : (idiomaDescubrir === "en" ? "&langRestrict=en" : "");
 
 try {
-// 1. Consultar primero en Google Books respetando el idioma del libro
+// 1. Búsqueda ampliada en Google Books (hasta 5 ediciones para encontrar la que tenga sinopsis y páginas)
 if (!item.descripcion || !item.paginas || !item.editorial || !item.isbn) {
 try {
-const q = item.isbn
-? `isbn:${item.isbn}`
-: (item.autor ? `intitle:${item.titulo} inauthor:${item.autor}` : `intitle:${item.titulo}`);
-const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=1${langQ}&q=${encodeURIComponent(q)}`);
+const q = item.autor
+? `intitle:${item.titulo} inauthor:${item.autor.split(",")[0]}`
+: `intitle:${item.titulo}`;
+const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=5${langQ}&q=${encodeURIComponent(q)}`);
 if (rG.ok) {
-const v = (await rG.json()).items?.[0]?.volumeInfo;
-if (v) {
+const itemsG = (await rG.json()).items || [];
+for (const it of itemsG) {
+const v = it.volumeInfo || {};
 if (!item.descripcion && v.description) item.descripcion = limpiarHtml(v.description);
 if (!item.paginas && v.pageCount) item.paginas = v.pageCount;
 if (!item.editorial && v.publisher) item.editorial = v.publisher;
@@ -1119,12 +1159,19 @@ if (!item.isbn && v.industryIdentifiers) {
 const ids = v.industryIdentifiers;
 item.isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "ISBN_10"))?.identifier || null;
 }
+if (item.descripcion && item.paginas) break;
 }
 }
 } catch {}
 }
 
-// 2. Si todavía falta sinopsis y NO estamos restringidos a español, consultar Open Library
+// 2. Respaldo con Wikipedia (en español o inglés según corresponda)
+if (!item.descripcion) {
+const wikiDesc = await buscarSinopsisWikipedia(item.titulo, item.autor, prefiereES ? "es" : "en");
+if (wikiDesc) item.descripcion = wikiDesc;
+}
+
+// 3. Si sigue sin sinopsis y NO está restringido a español, intentar Open Library
 if (item.workKey && !item.descripcion && !prefiereES) {
 try {
 const rW = await fetch(`https://openlibrary.org${item.workKey}.json`);
@@ -1138,10 +1185,53 @@ if (desc) item.descripcion = limpiarHtml(desc);
 } finally {
 if (detalleActual === refItem) {
 pintarChipsDetalle(item);
-$("detSinopsis").textContent = item.descripcion || "No hay sinopsis disponible en español para esta edición en las bases de datos públicas.";
+$("detSinopsis").textContent = item.descripcion || "No hay sinopsis en las bases públicas para esta edición. Puedes generarla con IA o verla en Goodreads.";
+$("detSinopsisIABtn").hidden = !!item.descripcion;
 }
 }
 }
+
+$("detSinopsisIABtn").onclick = intentar(async () => {
+if (!detalleActual) return;
+let apiKey = "";
+try { apiKey = localStorage.getItem("rovi_gemini_key") || ""; } catch {}
+if (!apiKey) {
+apiKey = prompt("Ingresa tu clave API de Gemini (la misma del escáner de estante) para generar la sinopsis:")?.trim() || "";
+if (!apiKey) return;
+try { localStorage.setItem("rovi_gemini_key", apiKey); } catch {}
+}
+
+const btn = $("detSinopsisIABtn");
+const refItem = detalleActual;
+btn.disabled = true;
+btn.textContent = "Generando...";
+$("detSinopsis").textContent = "Generando sinopsis sin spoilers en español...";
+
+try {
+const prompt = `Escribe una sinopsis atractiva y SIN SPOILERS en español (máximo 2 párrafos breves) del libro "${refItem.titulo}"${refItem.autor ? ` de ${refItem.autor}` : ""}. No agregues títulos ni encabezados, solo la sinopsis.`;
+const resp = await fetch(
+`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+{
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+}
+);
+const data = await resp.json();
+if (!resp.ok) throw new Error(data.error?.message || "Error al consultar Gemini.");
+const txt = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+if (txt) {
+refItem.descripcion = `${txt}\n\n(Resumen generado con IA)`;
+if (detalleActual === refItem) {
+$("detSinopsis").textContent = refItem.descripcion;
+btn.hidden = true;
+}
+}
+} finally {
+btn.disabled = false;
+btn.textContent = "✨ Sinopsis con IA";
+}
+});
 
 async function guardarLibroDescubrir(item, btn) {
 if (item._agregado || !verificarLimite(1)) return;
@@ -1177,13 +1267,12 @@ throw err;
 }
 }
 
-$("volverDetalleDesc").onclick = $("detCerrarBtn").onclick = () => $("ventanaDetalleDescubrir").close();
+$("volverDetalleDesc").onclick = () => $("ventanaDetalleDescubrir").close();
 $("detAgregarBtn").onclick = intentar(async () => {
 if (detalleActual) await guardarLibroDescubrir(detalleActual, $("detAgregarBtn"));
 });
-$("detAmazonBtn").onclick = () => {
-if (detalleActual) abrirEnAmazon(detalleActual);
-};
+$("detAmazonBtn").onclick = () => { if (detalleActual) abrirEnAmazon(detalleActual); };
+$("detGoodreadsBtn").onclick = () => { if (detalleActual) abrirEnGoodreads(detalleActual); };
 
 function pintarSugerencias(lista) {
 $("resultadosDescubrir").replaceChildren(...lista.map(item => {
@@ -1314,7 +1403,6 @@ const vistos = new Set();
 const qElegida = conf.esQs[Math.floor(Math.random() * conf.esQs.length)];
 const startIdx = Math.floor(Math.random() * 6);
 
-// 1. Priorizar Google Books con langRestrict=es (ediciones, portadas y sinopsis reales en español)
 try {
 const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=24&printType=books&langRestrict=es&orderBy=relevance&startIndex=${startIdx}&q=${encodeURIComponent(qElegida)}`);
 if (rG.ok) {
@@ -1322,7 +1410,6 @@ const dG = await rG.json();
 const candidatos = (dG.items || [])
 .map(it => mapearGoogleVolume(it, conf.nombre))
 .filter(item => item && item.idioma?.startsWith("es"));
-// Priorizar los que tienen carátula y sinopsis
 candidatos.sort((a, b) => (b.caratula ? 2 : 0) + (b.descripcion ? 1 : 0) - ((a.caratula ? 2 : 0) + (a.descripcion ? 1 : 0)));
 for (const item of candidatos) {
 const clave = normalizar(item.titulo);
@@ -1334,7 +1421,6 @@ if (lista.length >= 12) break;
 }
 } catch {}
 
-// 2. Respaldo con Open Library extrayendo ÚNICAMENTE ediciones en español (spa)
 if (lista.length < 6) {
 try {
 const params = new URLSearchParams({
