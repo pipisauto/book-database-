@@ -101,7 +101,8 @@ dialog::backdrop{background:#0009}
 .auth-tabs button.activo{background:var(--caja);color:var(--texto);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .auth-msg{font-size:14px;padding:10px 12px;border-radius:8px;margin:10px 0;background:var(--fondo);border:1px solid var(--linea);line-height:1.4}
 /* Barra superior con botón Volver */
-.dialog-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--linea)}
+.dialog-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--linea);flex-wrap:wrap}
+.dialog-nav-acciones{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .btn-volver{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--color);padding:6px 10px 6px 2px;font-size:15px;font-weight:600;border-radius:8px;width:auto}
 .btn-volver:hover{background:var(--caja)}
 .btn-volver svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -130,11 +131,22 @@ dialog::backdrop{background:#0009}
 .desc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;margin-top:10px;align-items:start}
 @media(min-width:720px){.desc-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}}
 .desc-card{display:flex;flex-direction:column;align-items:stretch}
-.desc-card .tapa{box-shadow:0 4px 12px rgba(0,0,0,.12);border-radius:8px}
+.desc-card-clic{cursor:pointer}
+.desc-card .tapa{box-shadow:0 4px 12px rgba(0,0,0,.12);border-radius:8px;transition:transform .15s ease}
+.desc-card-clic:hover .tapa{transform:translateY(-2px)}
 .desc-card b{margin-top:8px;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .desc-card small{display:block;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--suave)}
 .desc-card .desc-motivo{font-size:11px;color:var(--texto);margin-top:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .desc-card button{margin-top:7px;padding:7px 8px;font-size:12px;border-radius:7px;width:100%}
+/* Ficha de detalle en Descubrir */
+.det-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.det-tapa{width:108px;flex-shrink:0;aspect-ratio:2/3;border-radius:8px;background:var(--color);color:#fff;object-fit:cover;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+img.det-tapa{padding:0}
+.det-tit{margin:0;font-size:20px;line-height:1.25}
+.det-aut{color:var(--suave);font-size:14px;margin-top:4px}
+.det-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.det-chip{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--caja);border:1px solid var(--linea);color:var(--texto)}
+.det-sinopsis{background:var(--caja);border:1px solid var(--linea);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.55;margin:12px 0;white-space:pre-line;max-height:240px;overflow:auto}
 /* Selector Agregar por: ISBN / Autor-Título */
 .modo-bar{display:flex;align-items:center;gap:10px;background:var(--color);color:#fff;padding:10px 12px;border-radius:10px;margin:8px 0 12px}
 .modo-bar span{font-size:14px;font-weight:600;white-space:nowrap}
@@ -330,8 +342,8 @@ Mis libros
 <ul>
 <li><b>Superventas y Categorías:</b> Explora los libros más populares en cada categoría tocando los círculos.</li>
 <li><b>Para ti:</b> Analiza tus libros marcados como <i>Leído</i> (o toda tu biblioteca) y busca autores y géneros afines automáticamente.</li>
-<li><b>Con IA (Gemini):</b> Recomienda 8 libros variados de otros autores explicando por qué podrían gustarte (usa tu clave API de Gemini).</li>
-<li><b>Sin repetidos:</b> Oculta automáticamente los libros que ya tienes y te permite guardar cualquiera con <b>+ Quiero leer</b>.</li>
+<li><b>Con IA (Gemini):</b> Recomienda 9 libros variados de otros autores explicando por qué podrían gustarte (usa tu clave API de Gemini).</li>
+<li><b>Ver detalles:</b> Toca cualquier portada o título para leer su sinopsis, cantidad de páginas, editorial o verlo en Amazon / Kindle.</li>
 </ul>
 </div>
 
@@ -393,6 +405,32 @@ Mis libros
 <div id="resultadosDescubrir" class="desc-grid"></div>
 </main>
 
+<!-- Ficha de detalle de libro en Descubrir -->
+<dialog id="ventanaDetalleDescubrir">
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverDetalleDesc">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Volver
+</button>
+</div>
+<div class="det-head">
+<div id="detTapaWrap"></div>
+<div style="flex:1;min-width:0">
+<h3 id="detTitulo" class="det-tit"></h3>
+<div id="detAutor" class="det-aut"></div>
+<div id="detChips" class="det-chips"></div>
+</div>
+</div>
+<div id="detMotivo" class="info-box" hidden style="margin-bottom:10px"></div>
+<div style="font-size:13px;font-weight:700;color:var(--suave);text-transform:uppercase;letter-spacing:.06em">Resumen / Sinopsis</div>
+<div id="detSinopsis" class="det-sinopsis"></div>
+<div class="fila">
+<button type="button" id="detAgregarBtn" class="principal">+ Quiero leer</button>
+<button type="button" id="detAmazonBtn">🛒 Amazon / Kindle</button>
+<button type="button" id="detCerrarBtn">Cerrar</button>
+</div>
+</dialog>
+
 <dialog id="ventanaSuscripcion">
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverSuscripcion">
@@ -430,7 +468,10 @@ Mis libros
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
 Mis libros
 </button>
-<button type="button" id="compartirLibro" hidden style="padding:7px 12px;font-size:14px">📤 Compartir</button>
+<div class="dialog-nav-acciones">
+<button type="button" id="amazonLibro" hidden style="padding:7px 10px;font-size:13px">🛒 Amazon / Kindle</button>
+<button type="button" id="compartirLibro" hidden style="padding:7px 10px;font-size:13px">📤 Compartir</button>
+</div>
 </div>
 <h2 id="tituloVentana" style="margin-top:0"></h2>
 
@@ -529,6 +570,8 @@ const SUPABASE_URL = "https://awpkekvynaaizaiwerpq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1L163boNZjc47d-W7OQuoA_el-N6q8d";
 const LIMITE_GRATIS = 50;
 const URL_PAGO_PRO = "";
+const AMAZON_DOMINIO = "amazon.com"; // Cambia a "amazon.es" o "amazon.com.mx" si prefieres otra tienda
+const AMAZON_TAG = ""; // Opcional: tu ID de Amazon Afiliados (ej.: "rovibooks-20")
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
@@ -540,6 +583,7 @@ let buscandoCaratulas = false, cancelarBusqueda = false;
 let archivoEstante = null, detectadosEstante = [];
 let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "vendidos", catActiva = "fiction";
 let suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
+let detalleActual = null, btnTarjetaActual = null;
 
 const revisar = r => { if (r.error) throw r.error; return r.data; };
 const intentar = fn => async e => {
@@ -547,6 +591,15 @@ e?.preventDefault();
 try { await fn(e); } catch (err) { alert("Error: " + (err.message || err)); }
 };
 const normalizar = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+function abrirEnAmazon(libro) {
+const isbn = String(libro?.isbn || "").replace(/[^0-9Xx]/g, "");
+const q = isbn || [libro?.titulo, libro?.autor].filter(Boolean).join(" ").trim();
+if (!q) return;
+const params = new URLSearchParams({ k: q });
+if (AMAZON_TAG) params.set("tag", AMAZON_TAG);
+window.open(`https://www.${AMAZON_DOMINIO}/s?${params.toString()}`, "_blank", "noopener");
+}
 
 // --- Suscripción ---
 function esPro() {
@@ -800,6 +853,7 @@ form.elements.fecha_lectura.value = libro.fecha_lectura || "";
 $("tituloVentana").textContent = libro ? "Editar libro" : "Agregar libro";
 $("eliminar").hidden = !libro;
 $("compartirLibro").hidden = !libro;
+$("amazonLibro").hidden = !libro;
 mostrarTapa(caratula);
 $("ventana").showModal();
 }
@@ -809,6 +863,15 @@ const c = camara;
 camara = null;
 if (c) { try { await c.stop(); c.clear(); } catch {} }
 }
+
+// --- Botón Amazon / Kindle en ficha de libro ---
+$("amazonLibro").onclick = () => {
+abrirEnAmazon({
+titulo: form.elements.titulo.value.trim(),
+autor: form.elements.autor.value.trim(),
+isbn: form.elements.isbn.value.trim()
+});
+};
 
 // --- Compartir libro en redes sociales ---
 $("compartirLibro").onclick = intentar(async () => {
@@ -845,7 +908,7 @@ prompt("Copia este texto para compartir:", texto);
 });
 // --- Fin compartir libro ---
 
-// --- Página completa Descubrir (Top + Categorías + Superventas) ---
+// --- Página completa Descubrir (Top + Categorías + Superventas + Ficha detalle) ---
 const categoriasConfig = [
 { key: "fiction", nombre: "Ficción", icono: "📖", bg: "linear-gradient(135deg,#2b6cb0,#1a365d)", ol: "fiction", gb: 'subject:"fiction" bestseller' },
 { key: "history", nombre: "Historia", icono: "🏛️", bg: "linear-gradient(135deg,#975a16,#744210)", ol: "history", gb: 'subject:"history" bestseller' },
@@ -916,9 +979,143 @@ if (isbn && perfil.existentesIsbn.has(isbn)) return true;
 return false;
 }
 
+function limpiarHtml(texto) {
+return String(texto || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function pintarChipsDetalle(item) {
+const chips = [];
+if (item.paginas) chips.push(`📄 ${item.paginas} páginas`);
+if (item.anio) chips.push(`📅 ${item.anio}`);
+if (item.editorial) chips.push(`🏢 ${item.editorial}`);
+if (item.genero) chips.push(`🏷️ ${item.genero}`);
+if (item.idioma) chips.push(`🌐 ${String(item.idioma).toUpperCase()}`);
+if (item.isbn) chips.push(`ISBN: ${item.isbn}`);
+$("detChips").replaceChildren(...chips.map(c => crear("span", c, "det-chip")));
+}
+
+async function abrirDetalleDescubrir(item, btnCard) {
+detalleActual = item;
+btnTarjetaActual = btnCard;
+
+const sinTapa = () => crear("div", item.titulo, "det-tapa");
+let tapa = sinTapa();
+if (item.caratula) {
+tapa = crear("img", "", "det-tapa");
+tapa.src = item.caratula;
+tapa.alt = item.titulo;
+tapa.onerror = () => tapa.replaceWith(sinTapa());
+}
+$("detTapaWrap").replaceChildren(tapa);
+$("detTitulo").textContent = item.titulo;
+$("detAutor").textContent = item.autor || "Autor desconocido";
+pintarChipsDetalle(item);
+
+if (item.motivo) {
+$("detMotivo").textContent = item.motivo;
+$("detMotivo").hidden = false;
+} else {
+$("detMotivo").hidden = true;
+}
+
+const btnDet = $("detAgregarBtn");
+btnDet.disabled = !!item._agregado;
+btnDet.textContent = item._agregado ? "✓ Agregado" : "+ Quiero leer";
+
+$("detSinopsis").textContent = item.descripcion || "Cargando resumen y cantidad de páginas...";
+$("ventanaDetalleDescubrir").showModal();
+
+if (item.descripcion && item.paginas) return;
+
+const refItem = item;
+try {
+if (item.workKey && !item.descripcion) {
+try {
+const rW = await fetch(`https://openlibrary.org${item.workKey}.json`);
+if (rW.ok) {
+const w = await rW.json();
+const desc = typeof w.description === "string" ? w.description : w.description?.value;
+if (desc) item.descripcion = limpiarHtml(desc);
+}
+} catch {}
+}
+
+if (!item.descripcion || !item.paginas || !item.editorial || !item.isbn) {
+try {
+const q = item.isbn
+? `isbn:${item.isbn}`
+: (item.autor ? `intitle:${item.titulo} inauthor:${item.autor}` : `intitle:${item.titulo}`);
+const rG = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=1&q=" + encodeURIComponent(q));
+if (rG.ok) {
+const v = (await rG.json()).items?.[0]?.volumeInfo;
+if (v) {
+if (!item.descripcion && v.description) item.descripcion = limpiarHtml(v.description);
+if (!item.paginas && v.pageCount) item.paginas = v.pageCount;
+if (!item.editorial && v.publisher) item.editorial = v.publisher;
+if (!item.anio && v.publishedDate) item.anio = extraerAnio(v.publishedDate);
+if (!item.idioma && v.language) item.idioma = v.language;
+if (!item.isbn && v.industryIdentifiers) {
+const ids = v.industryIdentifiers;
+item.isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "ISBN_10"))?.identifier || null;
+}
+}
+}
+} catch {}
+}
+} finally {
+if (detalleActual === refItem) {
+pintarChipsDetalle(item);
+$("detSinopsis").textContent = item.descripcion || "No hay sinopsis disponible para este libro en las bases de datos públicas.";
+}
+}
+}
+
+async function guardarLibroDescubrir(item, btn) {
+if (item._agregado || !verificarLimite(1)) return;
+btn.disabled = true;
+btn.textContent = "Guardando...";
+try {
+const datos = {
+isbn: item.isbn || null,
+titulo: item.titulo,
+autor: item.autor || null,
+editorial: item.editorial || null,
+anio: item.anio || null,
+genero: item.genero || null,
+estado: "Por leer",
+caratula: item.caratula || null
+};
+revisar(await db.from("libros").insert(datos));
+item._agregado = true;
+await cargar();
+btn.textContent = "✓ Agregado";
+if (detalleActual === item) {
+$("detAgregarBtn").disabled = true;
+$("detAgregarBtn").textContent = "✓ Agregado";
+if (btnTarjetaActual) {
+btnTarjetaActual.disabled = true;
+btnTarjetaActual.textContent = "✓ Agregado";
+}
+}
+} catch (err) {
+btn.disabled = false;
+btn.textContent = "+ Quiero leer";
+throw err;
+}
+}
+
+$("volverDetalleDesc").onclick = $("detCerrarBtn").onclick = () => $("ventanaDetalleDescubrir").close();
+$("detAgregarBtn").onclick = intentar(async () => {
+if (detalleActual) await guardarLibroDescubrir(detalleActual, $("detAgregarBtn"));
+});
+$("detAmazonBtn").onclick = () => {
+if (detalleActual) abrirEnAmazon(detalleActual);
+};
+
 function pintarSugerencias(lista) {
 $("resultadosDescubrir").replaceChildren(...lista.map(item => {
 const card = crear("div", "", "desc-card");
+const clicWrap = crear("div", "", "desc-card-clic");
 const sinTapa = () => crear("div", item.titulo, "tapa");
 let tapa = sinTapa();
 if (item.caratula) {
@@ -932,36 +1129,17 @@ const bTit = crear("b", item.titulo);
 bTit.title = item.titulo;
 const smAut = crear("small", item.autor || "Autor desconocido");
 
-const btnAdd = crear("button", "+ Quiero leer", "principal");
-btnAdd.type = "button";
-btnAdd.onclick = intentar(async () => {
-if (!verificarLimite(1)) return;
-btnAdd.disabled = true;
-btnAdd.textContent = "Guardando...";
-try {
-const datos = {
-isbn: item.isbn || null,
-titulo: item.titulo,
-autor: item.autor || null,
-editorial: item.editorial || null,
-anio: item.anio || null,
-genero: item.genero || null,
-estado: "Por leer",
-caratula: item.caratula || null
-};
-revisar(await db.from("libros").insert(datos));
-await cargar();
-btnAdd.textContent = "✓ Agregado";
-} catch (err) {
-btnAdd.disabled = false;
-btnAdd.textContent = "+ Quiero leer";
-throw err;
-}
-});
+clicWrap.append(tapa, bTit, smAut);
+if (item.motivo && modoDescubrir === "ia") clicWrap.append(crear("div", item.motivo, "desc-motivo"));
 
-card.append(tapa, bTit, smAut);
-if (item.motivo && modoDescubrir === "ia") card.append(crear("div", item.motivo, "desc-motivo"));
-card.append(btnAdd);
+const btnAdd = crear("button", item._agregado ? "✓ Agregado" : "+ Quiero leer", "principal");
+btnAdd.type = "button";
+btnAdd.disabled = !!item._agregado;
+btnAdd.onclick = intentar(() => guardarLibroDescubrir(item, btnAdd));
+
+clicWrap.onclick = () => abrirDetalleDescubrir(item, btnAdd);
+
+card.append(clicWrap, btnAdd);
 return card;
 }));
 }
@@ -1001,6 +1179,9 @@ autor: v.authors?.join(", ") || null,
 editorial: v.publisher || null,
 anio: extraerAnio(v.publishedDate),
 genero: v.categories?.[0] || null,
+paginas: v.pageCount || null,
+idioma: v.language || null,
+descripcion: v.description ? limpiarHtml(v.description) : null,
 caratula: img ? img.replace(/^http:\/\//i, "https://") : null,
 motivo: grupo.motivo
 };
@@ -1018,7 +1199,7 @@ const respuestasOL = await Promise.all(consultas.map(c => {
 const params = new URLSearchParams({
 [c.tipo]: c.valor,
 limit: 8,
-fields: "title,author_name,publisher,first_publish_year,isbn,cover_i,subject"
+fields: "key,title,author_name,publisher,first_publish_year,isbn,cover_i,subject,number_of_pages_median"
 });
 return fetch("https://openlibrary.org/search.json?" + params)
 .then(r => r.ok ? r.json() : { docs: [] })
@@ -1030,12 +1211,14 @@ for (const d of grupo.docs) {
 if (!d.title) continue;
 const isbn = (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || d.isbn?.[0] || null;
 const item = {
+workKey: d.key || null,
 isbn,
 titulo: d.title,
 autor: d.author_name?.join(", ") || null,
 editorial: d.publisher?.[0] || null,
 anio: d.first_publish_year || null,
 genero: d.subject?.[0] || null,
+paginas: d.number_of_pages_median || null,
 caratula: d.cover_i > 0 ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : null,
 motivo: grupo.motivo
 };
@@ -1053,7 +1236,7 @@ if (!sugerencias.length) {
 $("estadoDescubrir").textContent = "No encontré títulos nuevos ahora. Pulsa Actualizar para probar otra combinación.";
 return;
 }
-$("estadoDescubrir").textContent = `${sugerencias.length} sugerencias basadas en ${perfil.usandoLeidos ? "tus libros leídos" : "tu biblioteca"}`;
+$("estadoDescubrir").textContent = `${sugerencias.length} sugerencias basadas en ${perfil.usandoLeidos ? "tus libros leídos" : "tu biblioteca"} · Toca un libro para ver su resumen`;
 pintarSugerencias(sugerencias);
 }
 
@@ -1074,6 +1257,7 @@ const dOL = await rOL.json();
 for (const w of (dOL.works || [])) {
 if (!w.title) continue;
 const item = {
+workKey: w.key || null,
 isbn: w.availability?.isbn || null,
 titulo: w.title,
 autor: w.authors?.map(a => a.name).filter(Boolean).join(", ") || null,
@@ -1109,6 +1293,9 @@ autor: v.authors?.join(", ") || null,
 editorial: v.publisher || null,
 anio: extraerAnio(v.publishedDate),
 genero: v.categories?.[0] || conf.nombre,
+paginas: v.pageCount || null,
+idioma: v.language || null,
+descripcion: v.description ? limpiarHtml(v.description) : null,
 caratula: img ? img.replace(/^http:\/\//i, "https://") : null
 };
 const clave = normalizar(item.titulo);
@@ -1125,7 +1312,7 @@ if (!lista.length) {
 $("estadoDescubrir").textContent = "No encontré títulos nuevos en esta categoría ahora. Prueba otra categoría o pulsa Actualizar.";
 return;
 }
-$("estadoDescubrir").textContent = "";
+$("estadoDescubrir").textContent = "Toca cualquier libro para ver su sinopsis, páginas y detalles.";
 pintarSugerencias(lista);
 }
 
@@ -1169,7 +1356,7 @@ $("estadoDescubrir").textContent = "No pude generar recomendaciones nuevas. Inte
 return;
 }
 
-$("estadoDescubrir").textContent = "Buscando carátulas para las recomendaciones...";
+$("estadoDescubrir").textContent = "Buscando carátulas y detalles para las recomendaciones...";
 const enriquecidos = await Promise.all(lista.map(async item => {
 try {
 const q = item.autor ? `intitle:${item.titulo} inauthor:${item.autor}` : `intitle:${item.titulo}`;
@@ -1185,6 +1372,9 @@ return {
 isbn,
 editorial: v.publisher || null,
 anio: item.anio || extraerAnio(v.publishedDate),
+paginas: v.pageCount || null,
+idioma: v.language || null,
+descripcion: v.description ? limpiarHtml(v.description) : null,
 caratula: img ? img.replace(/^http:\/\//i, "https://") : null
 };
 }
@@ -1193,7 +1383,7 @@ caratula: img ? img.replace(/^http:\/\//i, "https://") : null
 return item;
 }));
 
-$("estadoDescubrir").textContent = "";
+$("estadoDescubrir").textContent = "Toca cualquier libro para ver su sinopsis y páginas.";
 pintarSugerencias(enriquecidos);
 }
 
