@@ -300,7 +300,7 @@ dialog::backdrop{background:#0009}
 <div id="infoDescubrirBox" class="info-box" hidden>
 <b>¿Cómo funciona Descubrir?</b>
 <ul>
-<li><b>Para ti (Automático):</b> Analiza tus libros marcados como <i>Leído</i> (o toda tu biblioteca si aún tienes menos de 3 leídos), detecta tus autores y géneros más frecuentes y busca libros similares en Google Books sin necesidad de clave.</li>
+<li><b>Para ti (Automático):</b> Analiza tus libros marcados como <i>Leído</i> (o toda tu biblioteca si aún tienes menos de 3 leídos), detecta tus autores y géneros más frecuentes y busca libros similares en Google Books y Open Library sin necesidad de clave.</li>
 <li><b>Más vendidos:</b> Explora los libros más populares y vendidos por categoría (Ficción, Thriller, Historia, Negocios, etc.).</li>
 <li><b>Con IA (Gemini):</b> Envía una muestra de tus lecturas a Gemini (usando tu misma clave del escáner de estante) para recomendarte 8 libros variados de otros autores y explicar por qué podrían gustarte.</li>
 <li><b>Sin repetidos y + Quiero leer:</b> Descarta automáticamente los libros que ya tienes y te permite guardar cualquier sugerencia directo como <i>Por leer</i>.</li>
@@ -317,14 +317,14 @@ dialog::backdrop{background:#0009}
 <label>Categoría
 <select id="catVendidos">
 <option value="fiction">Ficción y Novela</option>
-<option value="mystery thriller">Misterio y Thriller</option>
-<option value="science fiction fantasy">Ciencia ficción y Fantasía</option>
-<option value="nonfiction">No ficción</option>
+<option value="thriller">Misterio y Thriller</option>
+<option value="science_fiction">Ciencia ficción</option>
+<option value="fantasy">Fantasía</option>
 <option value="history">Historia</option>
 <option value="biography">Biografías y Memorias</option>
-<option value="business economics">Negocios y Finanzas</option>
-<option value="self-help psychology">Desarrollo personal y Psicología</option>
-<option value="young adult">Juvenil</option>
+<option value="business">Negocios y Finanzas</option>
+<option value="self_help">Desarrollo personal y Psicología</option>
+<option value="young_adult">Juvenil</option>
 </select>
 </label>
 </div>
@@ -556,6 +556,18 @@ prompt("Copia este texto para compartir:", texto);
 // --- Fin compartir libro ---
 
 // --- Descubrir libros (Para ti + Más vendidos + Gemini IA) ---
+const categoriasVendidos = {
+fiction: { ol: "fiction", gb: 'subject:"fiction" bestseller' },
+thriller: { ol: "thriller", gb: 'subject:"thriller" bestseller' },
+science_fiction: { ol: "science_fiction", gb: 'subject:"science fiction" bestseller' },
+fantasy: { ol: "fantasy", gb: 'subject:"fantasy" bestseller' },
+history: { ol: "history", gb: 'subject:"history" bestseller' },
+biography: { ol: "biography", gb: 'subject:"biography" bestseller' },
+business: { ol: "business", gb: 'subject:"business" bestseller' },
+self_help: { ol: "self-help", gb: 'subject:"self-help" bestseller' },
+young_adult: { ol: "young_adult", gb: 'subject:"young adult" bestseller' }
+};
+
 function cambiarModoDescubrir(modo) {
 modoDescubrir = modo;
 $("tabDescAuto").classList.toggle("activo", modo === "auto");
@@ -655,25 +667,26 @@ return card;
 async function descubrirAutomatico() {
 const perfil = analizarPerfilLectura();
 const consultas = [];
-perfil.autores.slice(0, 3).forEach(a => consultas.push({ q: `inauthor:"${a}"`, motivo: `Porque lees a ${a}` }));
-perfil.generos.slice(0, 2).forEach(g => consultas.push({ q: `subject:"${g}"`, motivo: `Género frecuente: ${g}` }));
+perfil.autores.slice(0, 2).forEach(a => consultas.push({ tipo: "author", valor: a, q: `inauthor:"${a}"`, motivo: `Porque lees a ${a}` }));
+perfil.generos.slice(0, 1).forEach(g => consultas.push({ tipo: "subject", valor: g, q: `subject:"${g}"`, motivo: `Género frecuente: ${g}` }));
 if (!consultas.length) throw new Error("Agrega al menos un par de libros con autor o género para poder recomendarte títulos.");
 
 $("estadoDescubrir").textContent = perfil.usandoLeidos
 ? `Analizando tus libros leídos (${perfil.autores.slice(0, 2).join(", ") || perfil.generos[0]})...`
 : "Analizando tu biblioteca para encontrar libros similares...";
 
-const startIdx = Math.floor(Math.random() * 6);
-const respuestas = await Promise.all(consultas.map(c =>
+const startIdx = Math.floor(Math.random() * 5);
+const vistos = new Set();
+const sugerencias = [];
+
+const respuestasG = await Promise.all(consultas.map(c =>
 fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=6&startIndex=${startIdx}&q=${encodeURIComponent(c.q)}`)
 .then(r => r.ok ? r.json() : { items: [] })
 .then(d => ({ motivo: c.motivo, items: d.items || [] }))
 .catch(() => ({ motivo: c.motivo, items: [] }))
 ));
 
-const vistos = new Set();
-const sugerencias = [];
-for (const grupo of respuestas) {
+for (const grupo of respuestasG) {
 for (const it of grupo.items) {
 const v = it.volumeInfo || {};
 if (!v.title) continue;
@@ -699,6 +712,43 @@ if (sugerencias.length >= 12) break;
 if (sugerencias.length >= 12) break;
 }
 
+// Respaldo automático con Open Library si Google Books no devolvió resultados
+if (sugerencias.length < 4) {
+const respuestasOL = await Promise.all(consultas.map(c => {
+const params = new URLSearchParams({
+[c.tipo]: c.valor,
+limit: 8,
+fields: "title,author_name,publisher,first_publish_year,isbn,cover_i,subject"
+});
+return fetch("https://openlibrary.org/search.json?" + params)
+.then(r => r.ok ? r.json() : { docs: [] })
+.then(d => ({ motivo: c.motivo, docs: d.docs || [] }))
+.catch(() => ({ motivo: c.motivo, docs: [] }));
+}));
+for (const grupo of respuestasOL) {
+for (const d of grupo.docs) {
+if (!d.title) continue;
+const isbn = (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || d.isbn?.[0] || null;
+const item = {
+isbn,
+titulo: d.title,
+autor: d.author_name?.join(", ") || null,
+editorial: d.publisher?.[0] || null,
+anio: d.first_publish_year || null,
+genero: d.subject?.[0] || null,
+caratula: d.cover_i > 0 ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : null,
+motivo: grupo.motivo
+};
+const clave = normalizar(item.titulo);
+if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
+vistos.add(clave);
+sugerencias.push(item);
+if (sugerencias.length >= 12) break;
+}
+if (sugerencias.length >= 12) break;
+}
+}
+
 if (!sugerencias.length) {
 $("estadoDescubrir").textContent = "No encontré títulos nuevos ahora. Pulsa de nuevo para probar otra combinación.";
 return;
@@ -709,19 +759,49 @@ pintarSugerencias(sugerencias);
 
 async function descubrirMasVendidos() {
 const sel = $("catVendidos");
-const cat = sel.value;
+const catKey = sel.value;
+const conf = categoriasVendidos[catKey] || categoriasVendidos.fiction;
 const nombreCat = sel.options[sel.selectedIndex].text;
 const perfil = analizarPerfilLectura();
 
 $("estadoDescubrir").textContent = `Buscando los más vendidos en ${nombreCat}...`;
-const q = `subject:${cat} bestseller`;
-const resp = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=20&orderBy=relevance&q=${encodeURIComponent(q)}`);
-if (!resp.ok) throw new Error("No pude consultar los más vendidos. Intenta de nuevo.");
-const data = await resp.json();
-
 const vistos = new Set();
 const lista = [];
-for (const it of (data.items || [])) {
+
+// 1. Intentar primero con Open Library Subjects (sin límites estrictos de cuota)
+try {
+const offset = Math.floor(Math.random() * 12);
+const rOL = await fetch(`https://openlibrary.org/subjects/${encodeURIComponent(conf.ol)}.json?limit=24&offset=${offset}`);
+if (rOL.ok) {
+const dOL = await rOL.json();
+for (const w of (dOL.works || [])) {
+if (!w.title) continue;
+const item = {
+isbn: w.availability?.isbn || null,
+titulo: w.title,
+autor: w.authors?.map(a => a.name).filter(Boolean).join(", ") || null,
+editorial: null,
+anio: w.first_publish_year || null,
+genero: nombreCat,
+caratula: w.cover_id > 0 ? `https://covers.openlibrary.org/b/id/${w.cover_id}-L.jpg` : null,
+motivo: `Popular en ${nombreCat}`
+};
+const clave = normalizar(item.titulo);
+if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
+vistos.add(clave);
+lista.push(item);
+if (lista.length >= 12) break;
+}
+}
+} catch {}
+
+// 2. Complementar o respaldar con Google Books si hicieron falta resultados
+if (lista.length < 6) {
+try {
+const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=20&orderBy=relevance&q=${encodeURIComponent(conf.gb)}`);
+if (rG.ok) {
+const dG = await rG.json();
+for (const it of (dG.items || [])) {
 const v = it.volumeInfo || {};
 if (!v.title) continue;
 const ids = v.industryIdentifiers || [];
@@ -743,12 +823,15 @@ vistos.add(clave);
 lista.push(item);
 if (lista.length >= 12) break;
 }
+}
+} catch {}
+}
 
 if (!lista.length) {
-$("estadoDescubrir").textContent = "No encontré títulos nuevos en esta categoría.";
+$("estadoDescubrir").textContent = "No encontré títulos nuevos en esta categoría ahora. Prueba otra categoría o pulsa Actualizar.";
 return;
 }
-$("estadoDescubrir").textContent = `Top ${lista.length} más vendidos en ${nombreCat}:`;
+$("estadoDescubrir").textContent = `Top ${lista.length} populares y más vendidos en ${nombreCat}:`;
 pintarSugerencias(lista);
 }
 
