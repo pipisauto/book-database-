@@ -15,14 +15,31 @@
 body{margin:0;background:var(--fondo);color:var(--texto);font:16px system-ui,sans-serif}
 header,main{max-width:1000px;margin:auto;padding:16px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.header-izq{display:flex;align-items:center;gap:12px}
+#menuBtn{width:42px;height:42px;padding:0;border:1px solid var(--linea);border-radius:10px;background:var(--caja);color:var(--texto);display:grid;place-items:center;flex-shrink:0}
+#menuBtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
 .logo{display:flex;align-items:center;gap:12px;user-select:none}
 .logo-ico{width:40px;height:40px;flex-shrink:0;border-radius:10px;background:var(--color);color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .logo-ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .logo-texto{display:flex;flex-direction:column;line-height:1.05}
 .logo-marca{font-size:22px;font-weight:800;letter-spacing:.12em;color:var(--texto)}
 .logo-sub{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--color);margin-top:2px}
-.user-bar{display:flex;align-items:center;gap:10px}
-.user-mail{font-size:13px;color:var(--suave);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Menú lateral (drawer) */
+#menuFondo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;opacity:0;pointer-events:none;transition:opacity .2s ease}
+#menuFondo.abierto{opacity:1;pointer-events:auto}
+#menuLateral{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:var(--caja);border-right:1px solid var(--linea);z-index:100;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .24s ease;box-shadow:4px 0 24px rgba(0,0,0,.22)}
+#menuLateral.abierto{transform:translateX(0)}
+.menu-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--linea)}
+#cerrarMenu{width:36px;height:36px;padding:0;border:0;background:transparent;color:var(--suave);font-size:24px;line-height:1;display:grid;place-items:center;border-radius:8px}
+#cerrarMenu:hover{background:var(--fondo);color:var(--texto)}
+.menu-lista{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.menu-item{width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--texto);font-weight:500;display:flex;align-items:center;gap:10px}
+.menu-item:hover{background:var(--fondo)}
+.menu-item.principal{background:var(--color);color:#fff;border-color:var(--color)}
+.menu-item.peligro{color:#cf4436}
+.menu-sep{height:1px;background:var(--linea);margin:6px 4px}
+.menu-foot{padding:14px 16px;border-top:1px solid var(--linea);display:flex;flex-direction:column;gap:8px;background:var(--fondo)}
+.user-mail{font-size:13px;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--linea);border-radius:8px;padding:11px;background:var(--caja)}
 input,select,textarea{width:100%}
 button{cursor:pointer}
@@ -105,6 +122,14 @@ dialog::backdrop{background:#0009}
 </head>
 <body>
 <header>
+<div class="header-izq">
+<button type="button" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<line x1="3" y1="6" x2="21" y2="6"/>
+<line x1="3" y1="12" x2="21" y2="12"/>
+<line x1="3" y1="18" x2="21" y2="18"/>
+</svg>
+</button>
 <div class="logo" role="banner" aria-label="ROVI Books Catalog">
 <div class="logo-ico" aria-hidden="true">
 <svg viewBox="0 0 24 24">
@@ -117,11 +142,42 @@ dialog::backdrop{background:#0009}
 <span class="logo-sub">Books Catalog</span>
 </div>
 </div>
-<div class="user-bar" id="userBar" hidden>
-<span id="userMail" class="user-mail"></span>
-<button id="salir">Salir</button>
 </div>
 </header>
+
+<div id="menuFondo" aria-hidden="true"></div>
+<aside id="menuLateral" aria-label="Menú principal">
+<div class="menu-head">
+<div class="logo">
+<div class="logo-ico" aria-hidden="true">
+<svg viewBox="0 0 24 24">
+<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2 20.5z"/>
+<path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h6.5a2.5 2.5 0 0 1 2.5 2.5z"/>
+</svg>
+</div>
+<div class="logo-texto">
+<span class="logo-marca">ROVI</span>
+<span class="logo-sub">Menú</span>
+</div>
+</div>
+<button type="button" id="cerrarMenu" aria-label="Cerrar menú">&times;</button>
+</div>
+<nav class="menu-lista">
+<button type="button" id="nuevo" class="menu-item principal">+ Agregar libro</button>
+<button type="button" id="estanteBtn" class="menu-item">📷 Escanear estante</button>
+<button type="button" id="descubrirBtn" class="menu-item">✨ Descubrir</button>
+<div class="menu-sep"></div>
+<button type="button" id="importarBtn" class="menu-item">📥 Importar CSV (CLZ)</button>
+<button type="button" id="buscarCaratulasBtn" class="menu-item">🖼️ Buscar carátulas</button>
+<div class="menu-sep"></div>
+<button type="button" id="deshacerBtn" class="menu-item peligro" hidden>↩️ Deshacer importación</button>
+<button type="button" id="vaciarBtn" class="menu-item peligro">🗑️ Vaciar biblioteca</button>
+</nav>
+<div class="menu-foot">
+<span id="userMail" class="user-mail"></span>
+<button type="button" id="salir">Cerrar sesión</button>
+</div>
+</aside>
 
 <main id="acceso" hidden>
 <div class="auth-card">
@@ -154,18 +210,7 @@ dialog::backdrop{background:#0009}
 </main>
 
 <main id="app" hidden>
-<div class="fila">
-<button id="nuevo" class="principal">+ Agregar libro</button>
-<button id="estanteBtn" type="button" class="principal">📷 Escanear estante</button>
-<button id="descubrirBtn" type="button" class="principal">✨ Descubrir</button>
-<button id="importarBtn" type="button">Importar CSV (CLZ)</button>
-<button id="buscarCaratulasBtn" type="button">Buscar carátulas</button>
 <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
-</div>
-<div class="fila">
-<button id="deshacerBtn" type="button" class="peligro" hidden>Deshacer importación</button>
-<button id="vaciarBtn" type="button" class="peligro">Vaciar biblioteca</button>
-</div>
 <div class="fila">
 <div class="buscador">
 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -362,6 +407,22 @@ try { await fn(e); } catch (err) { alert("Error: " + (err.message || err)); }
 };
 const normalizar = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
+// --- Menú lateral ---
+function abrirMenu() {
+$("menuLateral").classList.add("abierto");
+$("menuFondo").classList.add("abierto");
+$("menuBtn").setAttribute("aria-expanded", "true");
+}
+function cerrarMenu() {
+$("menuLateral").classList.remove("abierto");
+$("menuFondo").classList.remove("abierto");
+$("menuBtn").setAttribute("aria-expanded", "false");
+}
+$("menuBtn").onclick = () => $("menuLateral").classList.contains("abierto") ? cerrarMenu() : abrirMenu();
+$("cerrarMenu").onclick = $("menuFondo").onclick = cerrarMenu;
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarMenu(); });
+// --- Fin menú lateral ---
+
 function mostrarMensajeAuth(texto) {
 $("authMsg").textContent = texto || "";
 $("authMsg").hidden = !texto;
@@ -414,7 +475,8 @@ return cmp !== 0 ? cmp : compararTexto(a.titulo, b.titulo);
 db.auth.onAuthStateChange(event => {
 if (event === "PASSWORD_RECOVERY") {
 enRecuperacion = true;
-$("acceso").hidden = $("app").hidden = $("userBar").hidden = true;
+cerrarMenu();
+$("acceso").hidden = $("app").hidden = $("menuBtn").hidden = true;
 $("recuperar").hidden = false;
 }
 });
@@ -427,8 +489,9 @@ const { session } = revisar(await db.auth.getSession());
 usuario = session?.user;
 $("recuperar").hidden = true;
 $("acceso").hidden = !!usuario;
-$("app").hidden = $("userBar").hidden = !usuario;
+$("app").hidden = $("menuBtn").hidden = !usuario;
 $("userMail").textContent = usuario?.email || "";
+if (!usuario) cerrarMenu();
 if (usuario) await cargar();
 }
 
@@ -712,7 +775,6 @@ if (sugerencias.length >= 12) break;
 if (sugerencias.length >= 12) break;
 }
 
-// Respaldo automático con Open Library si Google Books no devolvió resultados
 if (sugerencias.length < 4) {
 const respuestasOL = await Promise.all(consultas.map(c => {
 const params = new URLSearchParams({
@@ -768,7 +830,6 @@ $("estadoDescubrir").textContent = `Buscando los más vendidos en ${nombreCat}..
 const vistos = new Set();
 const lista = [];
 
-// 1. Intentar primero con Open Library Subjects (sin límites estrictos de cuota)
 try {
 const offset = Math.floor(Math.random() * 12);
 const rOL = await fetch(`https://openlibrary.org/subjects/${encodeURIComponent(conf.ol)}.json?limit=24&offset=${offset}`);
@@ -795,7 +856,6 @@ if (lista.length >= 12) break;
 }
 } catch {}
 
-// 2. Complementar o respaldar con Google Books si hicieron falta resultados
 if (lista.length < 6) {
 try {
 const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=20&orderBy=relevance&q=${encodeURIComponent(conf.gb)}`);
@@ -915,6 +975,7 @@ btn.textContent = modoDescubrir === "vendidos" ? "Actualizar lista" : "Otras sug
 }
 
 $("descubrirBtn").onclick = () => {
+cerrarMenu();
 $("infoDescubrirBox").hidden = true;
 $("infoDescubrirBtn").setAttribute("aria-expanded", "false");
 $("resultadosDescubrir").replaceChildren();
@@ -1204,6 +1265,7 @@ btn.textContent = textoOriginal;
 
 // --- Escáner de estante con Gemini Vision ---
 $("estanteBtn").onclick = () => {
+cerrarMenu();
 try { $("geminiKey").value = localStorage.getItem("rovi_gemini_key") || ""; } catch {}
 archivoEstante = null;
 detectadosEstante = [];
@@ -1343,11 +1405,11 @@ btn.textContent = `Guardando ${elegidos.length}...`;
 try {
 const insertados = revisar(await db.from("libros").insert(elegidos).select("id"));
 ultimoLoteIds = insertados.map(x => x.id);
-$("deshacerBtn").textContent = `Deshacer importación (${ultimoLoteIds.length})`;
+$("deshacerBtn").textContent = `↩️ Deshacer importación (${ultimoLoteIds.length})`;
 $("deshacerBtn").hidden = !ultimoLoteIds.length;
 await cargar();
 $("ventanaEstante").close();
-alert(`¡Listo! Se agregaron ${elegidos.length} libros desde el estante.\nPuedes pulsar "Buscar carátulas" para descargar sus portadas automáticamente.`);
+alert(`¡Listo! Se agregaron ${elegidos.length} libros desde el estante.\nPuedes pulsar "Buscar carátulas" en el menú para descargar sus portadas automáticamente.`);
 } finally {
 btn.disabled = false;
 actualizarConteoEstante();
@@ -1406,8 +1468,9 @@ return;
 }
 const pendientes = libros.filter(l => !l.caratula);
 if (!pendientes.length) return alert("¡Todos tus libros ya tienen carátula!");
-if (!confirm(`Se buscarán carátulas para ${pendientes.length} libros (por ISBN y por título/autor).\nPuedes pulsar el botón de nuevo para detenerlo en cualquier momento.\n¿Empezar?`)) return;
+if (!confirm(`Se buscarán carátulas para ${pendientes.length} libros (por ISBN y por título/autor).\nPuedes volver al menú y pulsar el botón de nuevo para detenerlo en cualquier momento.\n¿Empezar?`)) return;
 
+cerrarMenu();
 buscandoCaratulas = true;
 cancelarBusqueda = false;
 const btn = $("buscarCaratulasBtn");
@@ -1433,7 +1496,7 @@ alert(cancelarBusqueda
 } finally {
 buscandoCaratulas = false;
 cancelarBusqueda = false;
-btn.textContent = "Buscar carátulas";
+btn.textContent = "🖼️ Buscar carátulas";
 }
 });
 // --- Fin buscador automático de carátulas ---
@@ -1484,7 +1547,7 @@ caratula: caratulaValida
 };
 }
 
-$("importarBtn").onclick = () => $("csvFile").click();
+$("importarBtn").onclick = () => { cerrarMenu(); $("csvFile").click(); };
 
 $("csvFile").onchange = intentar(async e => {
 const file = e.target.files[0];
@@ -1513,7 +1576,7 @@ const insertados = revisar(await db.from("libros").insert(registros.slice(i, i +
 ultimoLoteIds.push(...insertados.map(x => x.id));
 }
 await cargar();
-$("deshacerBtn").textContent = `Deshacer importación (${ultimoLoteIds.length})`;
+$("deshacerBtn").textContent = `↩️ Deshacer importación (${ultimoLoteIds.length})`;
 $("deshacerBtn").hidden = !ultimoLoteIds.length;
 alert(`¡Listo! Se importaron ${registros.length} libros correctamente.`);
 } finally {
@@ -1525,6 +1588,7 @@ btn.textContent = textoOriginal;
 $("deshacerBtn").onclick = intentar(async () => {
 if (!ultimoLoteIds.length) return;
 if (!confirm(`¿Borrar los ${ultimoLoteIds.length} libros de la última importación?`)) return;
+cerrarMenu();
 await borrarPorIds(ultimoLoteIds, $("deshacerBtn"));
 ultimoLoteIds = [];
 $("deshacerBtn").hidden = true;
@@ -1535,6 +1599,7 @@ $("vaciarBtn").onclick = intentar(async () => {
 if (!libros.length) return alert("Tu biblioteca ya está vacía.");
 const resp = prompt(`⚠️ Esto eliminará TODOS los ${libros.length} libros de tu biblioteca.\nEscribe BORRAR para confirmar:`);
 if (resp !== "BORRAR") return;
+cerrarMenu();
 await borrarPorIds(libros.map(l => l.id), $("vaciarBtn"));
 ultimoLoteIds = [];
 $("deshacerBtn").hidden = true;
@@ -1601,12 +1666,13 @@ $("btnGuardarClave").disabled = false;
 });
 
 $("salir").onclick = intentar(async () => {
+cerrarMenu();
 revisar(await db.auth.signOut());
 location.reload();
 });
 // --- Fin autenticación ---
 
-$("nuevo").onclick = () => abrir(null);
+$("nuevo").onclick = () => { cerrarMenu(); abrir(null); };
 $("tabIsbn").onclick = () => cambiarModoAgregar("isbn");
 $("tabTitulo").onclick = () => cambiarModoAgregar("titulo");
 $("buscarOnlineBtn").onclick = intentar(buscarOnlineMulti);
