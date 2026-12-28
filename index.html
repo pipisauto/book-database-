@@ -102,7 +102,8 @@ dialog::backdrop{background:#0009}
 .auth-msg{font-size:14px;padding:10px 12px;border-radius:8px;margin:10px 0;background:var(--fondo);border:1px solid var(--linea);line-height:1.4}
 /* Barra superior con botón Volver */
 .dialog-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--linea);flex-wrap:wrap}
-.dialog-nav-acciones{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dialog-nav-acciones{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sel-idioma{width:auto;padding:6px 10px;font-size:13px;border-radius:8px}
 .btn-volver{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--color);padding:6px 10px 6px 2px;font-size:15px;font-weight:600;border-radius:8px;width:auto}
 .btn-volver:hover{background:var(--caja)}
 .btn-volver svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -334,12 +335,20 @@ img.det-tapa{padding:0}
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
 Mis libros
 </button>
+<div class="dialog-nav-acciones">
+<select id="idiomaDescubrir" class="sel-idioma" aria-label="Idioma de libros">
+<option value="mix">🌐 Español e Inglés</option>
+<option value="es">🇪🇸 Solo Español</option>
+<option value="en">🇬🇧 Solo Inglés</option>
+</select>
 <button type="button" id="infoDescubrirBtn" class="btn-info" aria-label="Cómo funciona Descubrir" aria-expanded="false" title="Cómo funciona">i</button>
+</div>
 </div>
 
 <div id="infoDescubrirBox" class="info-box" hidden>
 <b>¿Cómo funciona Descubrir?</b>
 <ul>
+<li><b>Idioma:</b> Elige arriba si quieres ver libros en <i>Español e Inglés</i>, <i>Solo Español</i> o <i>Solo Inglés</i>.</li>
 <li><b>Superventas y Categorías:</b> Explora los libros más populares en cada categoría tocando los círculos.</li>
 <li><b>Para ti:</b> Analiza tus libros marcados como <i>Leído</i> (o toda tu biblioteca) y busca autores y géneros afines automáticamente.</li>
 <li><b>Con IA (Gemini):</b> Recomienda 9 libros variados de otros autores explicando por qué podrían gustarte (usa tu clave API de Gemini).</li>
@@ -570,8 +579,8 @@ const SUPABASE_URL = "https://awpkekvynaaizaiwerpq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1L163boNZjc47d-W7OQuoA_el-N6q8d";
 const LIMITE_GRATIS = 50;
 const URL_PAGO_PRO = "";
-const AMAZON_DOMINIO = "amazon.com"; // Cambia a "amazon.es" o "amazon.com.mx" si prefieres otra tienda
-const AMAZON_TAG = ""; // Opcional: tu ID de Amazon Afiliados (ej.: "rovibooks-20")
+const AMAZON_DOMINIO = "amazon.com";
+const AMAZON_TAG = "";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
@@ -581,7 +590,7 @@ const ordenesValidos = ["titulo-asc","titulo-desc","autor-asc","autor-desc","ubi
 let usuario, libros = [], actual = null, caratula = null, archivo = null, camara = null, ultimoLoteIds = [];
 let buscandoCaratulas = false, cancelarBusqueda = false;
 let archivoEstante = null, detectadosEstante = [];
-let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "vendidos", catActiva = "fiction";
+let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "vendidos", catActiva = "fiction", idiomaDescubrir = "mix";
 let suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
 let detalleActual = null, btnTarjetaActual = null;
 
@@ -728,6 +737,12 @@ $("ordenar").value = orden;
 try { localStorage.setItem("rovi_orden", orden); } catch {}
 }
 
+function aplicarIdiomaDescubrir(lang) {
+idiomaDescubrir = ["mix", "es", "en"].includes(lang) ? lang : "mix";
+$("idiomaDescubrir").value = idiomaDescubrir;
+try { localStorage.setItem("rovi_desc_lang", idiomaDescubrir); } catch {}
+}
+
 function compararTexto(a, b) {
 return String(a || "").localeCompare(String(b || ""), "es", { sensitivity: "base", numeric: true });
 }
@@ -758,6 +773,7 @@ $("recuperar").hidden = false;
 async function iniciar() {
 try { aplicarVista(localStorage.getItem("rovi_vista") || "auto"); } catch { aplicarVista("auto"); }
 try { aplicarOrden(localStorage.getItem("rovi_orden") || "titulo-asc"); } catch { aplicarOrden("titulo-asc"); }
+try { aplicarIdiomaDescubrir(localStorage.getItem("rovi_desc_lang") || "mix"); } catch { aplicarIdiomaDescubrir("mix"); }
 if (enRecuperacion) return;
 const { session } = revisar(await db.auth.getSession());
 usuario = session?.user;
@@ -908,17 +924,17 @@ prompt("Copia este texto para compartir:", texto);
 });
 // --- Fin compartir libro ---
 
-// --- Página completa Descubrir (Top + Categorías + Superventas + Ficha detalle) ---
+// --- Página completa Descubrir (Top + Categorías + Superventas + Ficha detalle + Idioma) ---
 const categoriasConfig = [
-{ key: "fiction", nombre: "Ficción", icono: "📖", bg: "linear-gradient(135deg,#2b6cb0,#1a365d)", ol: "fiction", gb: 'subject:"fiction" bestseller' },
-{ key: "history", nombre: "Historia", icono: "🏛️", bg: "linear-gradient(135deg,#975a16,#744210)", ol: "history", gb: 'subject:"history" bestseller' },
-{ key: "thriller", nombre: "Thriller", icono: "🔍", bg: "linear-gradient(135deg,#9b2c2c,#4a0e0e)", ol: "thriller", gb: 'subject:"thriller" bestseller' },
-{ key: "science_fiction", nombre: "Ciencia fic.", icono: "🚀", bg: "linear-gradient(135deg,#553c9a,#322659)", ol: "science_fiction", gb: 'subject:"science fiction" bestseller' },
-{ key: "fantasy", nombre: "Fantasía", icono: "🐉", bg: "linear-gradient(135deg,#285e61,#1d4044)", ol: "fantasy", gb: 'subject:"fantasy" bestseller' },
-{ key: "biography", nombre: "Biografías", icono: "👤", bg: "linear-gradient(135deg,#b7791f,#744210)", ol: "biography", gb: 'subject:"biography" bestseller' },
-{ key: "business", nombre: "Negocios", icono: "💼", bg: "linear-gradient(135deg,#2f855a,#1c4532)", ol: "business", gb: 'subject:"business" bestseller' },
-{ key: "self_help", nombre: "Psicología", icono: "🧠", bg: "linear-gradient(135deg,#c05621,#7b341e)", ol: "self-help", gb: 'subject:"self-help" bestseller' },
-{ key: "young_adult", nombre: "Juvenil", icono: "🌟", bg: "linear-gradient(135deg,#b83280,#702459)", ol: "young_adult", gb: 'subject:"young adult" bestseller' }
+{ key: "fiction", nombre: "Ficción", icono: "📖", bg: "linear-gradient(135deg,#2b6cb0,#1a365d)", ol: "fiction", gb: 'subject:"fiction" bestseller', esQ: "novela ficcion" },
+{ key: "history", nombre: "Historia", icono: "🏛️", bg: "linear-gradient(135deg,#975a16,#744210)", ol: "history", gb: 'subject:"history" bestseller', esQ: "historia" },
+{ key: "thriller", nombre: "Thriller", icono: "🔍", bg: "linear-gradient(135deg,#9b2c2c,#4a0e0e)", ol: "thriller", gb: 'subject:"thriller" bestseller', esQ: "misterio thriller novela negra" },
+{ key: "science_fiction", nombre: "Ciencia fic.", icono: "🚀", bg: "linear-gradient(135deg,#553c9a,#322659)", ol: "science_fiction", gb: 'subject:"science fiction" bestseller', esQ: "ciencia ficcion" },
+{ key: "fantasy", nombre: "Fantasía", icono: "🐉", bg: "linear-gradient(135deg,#285e61,#1d4044)", ol: "fantasy", gb: 'subject:"fantasy" bestseller', esQ: "fantasia novela" },
+{ key: "biography", nombre: "Biografías", icono: "👤", bg: "linear-gradient(135deg,#b7791f,#744210)", ol: "biography", gb: 'subject:"biography" bestseller', esQ: "biografia memorias" },
+{ key: "business", nombre: "Negocios", icono: "💼", bg: "linear-gradient(135deg,#2f855a,#1c4532)", ol: "business", gb: 'subject:"business" bestseller', esQ: "negocios finanzas empresa" },
+{ key: "self_help", nombre: "Psicología", icono: "🧠", bg: "linear-gradient(135deg,#c05621,#7b341e)", ol: "self-help", gb: 'subject:"self-help" bestseller', esQ: "psicologia desarrollo personal" },
+{ key: "young_adult", nombre: "Juvenil", icono: "🌟", bg: "linear-gradient(135deg,#b83280,#702459)", ol: "young_adult", gb: 'subject:"young adult" bestseller', esQ: "literatura juvenil" }
 ];
 
 function pintarCategorias() {
@@ -981,6 +997,27 @@ return false;
 
 function limpiarHtml(texto) {
 return String(texto || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function mapearGoogleVolume(it, generoFallback = null, motivo = null) {
+const v = it.volumeInfo || {};
+if (!v.title) return null;
+const ids = v.industryIdentifiers || [];
+const isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "ISBN_10"))?.identifier || null;
+const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail;
+return {
+isbn,
+titulo: v.title,
+autor: v.authors?.join(", ") || null,
+editorial: v.publisher || null,
+anio: extraerAnio(v.publishedDate),
+genero: v.categories?.[0] || generoFallback,
+paginas: v.pageCount || null,
+idioma: v.language || null,
+descripcion: v.description ? limpiarHtml(v.description) : null,
+caratula: img ? img.replace(/^http:\/\//i, "https://") : null,
+motivo
+};
 }
 
 function pintarChipsDetalle(item) {
@@ -1155,11 +1192,12 @@ $("tituloSeccionDescubrir").textContent = soloLeidos ? "Basado en tus leídos" :
 $("estadoDescubrir").textContent = "Buscando libros afines a tus gustos...";
 
 const startIdx = Math.floor(Math.random() * 5);
+const langParamG = idiomaDescubrir === "mix" ? "" : `&langRestrict=${idiomaDescubrir}`;
 const vistos = new Set();
 const sugerencias = [];
 
 const respuestasG = await Promise.all(consultas.map(c =>
-fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=6&startIndex=${startIdx}&q=${encodeURIComponent(c.q)}`)
+fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=6&startIndex=${startIdx}${langParamG}&q=${encodeURIComponent(c.q)}`)
 .then(r => r.ok ? r.json() : { items: [] })
 .then(d => ({ motivo: c.motivo, items: d.items || [] }))
 .catch(() => ({ motivo: c.motivo, items: [] }))
@@ -1167,24 +1205,8 @@ fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=6&startIndex=${sta
 
 for (const grupo of respuestasG) {
 for (const it of grupo.items) {
-const v = it.volumeInfo || {};
-if (!v.title) continue;
-const ids = v.industryIdentifiers || [];
-const isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "ISBN_10"))?.identifier || null;
-const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail;
-const item = {
-isbn,
-titulo: v.title,
-autor: v.authors?.join(", ") || null,
-editorial: v.publisher || null,
-anio: extraerAnio(v.publishedDate),
-genero: v.categories?.[0] || null,
-paginas: v.pageCount || null,
-idioma: v.language || null,
-descripcion: v.description ? limpiarHtml(v.description) : null,
-caratula: img ? img.replace(/^http:\/\//i, "https://") : null,
-motivo: grupo.motivo
-};
+const item = mapearGoogleVolume(it, null, grupo.motivo);
+if (!item) continue;
 const clave = normalizar(item.titulo);
 if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
 vistos.add(clave);
@@ -1196,12 +1218,14 @@ if (sugerencias.length >= 12) break;
 
 if (sugerencias.length < 4) {
 const respuestasOL = await Promise.all(consultas.map(c => {
-const params = new URLSearchParams({
+const paramsObj = {
 [c.tipo]: c.valor,
 limit: 8,
 fields: "key,title,author_name,publisher,first_publish_year,isbn,cover_i,subject,number_of_pages_median"
-});
-return fetch("https://openlibrary.org/search.json?" + params)
+};
+if (idiomaDescubrir === "es") paramsObj.language = "spa";
+else if (idiomaDescubrir === "en") paramsObj.language = "eng";
+return fetch("https://openlibrary.org/search.json?" + new URLSearchParams(paramsObj))
 .then(r => r.ok ? r.json() : { docs: [] })
 .then(d => ({ motivo: c.motivo, docs: d.docs || [] }))
 .catch(() => ({ motivo: c.motivo, docs: [] }));
@@ -1219,6 +1243,7 @@ editorial: d.publisher?.[0] || null,
 anio: d.first_publish_year || null,
 genero: d.subject?.[0] || null,
 paginas: d.number_of_pages_median || null,
+idioma: idiomaDescubrir === "es" ? "es" : (idiomaDescubrir === "en" ? "en" : null),
 caratula: d.cover_i > 0 ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : null,
 motivo: grupo.motivo
 };
@@ -1233,21 +1258,78 @@ if (sugerencias.length >= 12) break;
 }
 
 if (!sugerencias.length) {
-$("estadoDescubrir").textContent = "No encontré títulos nuevos ahora. Pulsa Actualizar para probar otra combinación.";
+$("estadoDescubrir").textContent = "No encontré títulos nuevos ahora. Pulsa Actualizar o cambia el idioma arriba.";
 return;
 }
 $("estadoDescubrir").textContent = `${sugerencias.length} sugerencias basadas en ${perfil.usandoLeidos ? "tus libros leídos" : "tu biblioteca"} · Toca un libro para ver su resumen`;
 pintarSugerencias(sugerencias);
 }
 
-async function descubrirMasVendidos() {
-const conf = categoriasConfig.find(c => c.key === catActiva) || categoriasConfig[0];
-const perfil = analizarPerfilLectura();
-
-$("tituloSeccionDescubrir").textContent = `Superventas · ${conf.nombre}`;
-$("estadoDescubrir").textContent = `Cargando los más populares en ${conf.nombre}...`;
-const vistos = new Set();
+async function traerVendidosES(conf, perfil) {
 const lista = [];
+const vistos = new Set();
+const startIdx = Math.floor(Math.random() * 6);
+
+// 1. Open Library filtrado en español (sin límites estrictos)
+try {
+const params = new URLSearchParams({
+subject: conf.ol,
+language: "spa",
+limit: 20,
+offset: startIdx,
+fields: "key,title,author_name,publisher,first_publish_year,isbn,cover_i,subject,number_of_pages_median"
+});
+const rOL = await fetch("https://openlibrary.org/search.json?" + params);
+if (rOL.ok) {
+const dOL = await rOL.json();
+for (const d of (dOL.docs || [])) {
+if (!d.title) continue;
+const isbn = (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || d.isbn?.[0] || null;
+const item = {
+workKey: d.key || null,
+isbn,
+titulo: d.title,
+autor: d.author_name?.join(", ") || null,
+editorial: d.publisher?.[0] || null,
+anio: d.first_publish_year || null,
+genero: conf.nombre,
+paginas: d.number_of_pages_median || null,
+idioma: "es",
+caratula: d.cover_i > 0 ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : null
+};
+const clave = normalizar(item.titulo);
+if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
+vistos.add(clave);
+lista.push(item);
+if (lista.length >= 12) break;
+}
+}
+} catch {}
+
+// 2. Complementar con Google Books en español
+if (lista.length < 8) {
+try {
+const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=16&langRestrict=es&orderBy=relevance&q=${encodeURIComponent(conf.esQ)}`);
+if (rG.ok) {
+const dG = await rG.json();
+for (const it of (dG.items || [])) {
+const item = mapearGoogleVolume(it, conf.nombre);
+if (!item) continue;
+const clave = normalizar(item.titulo);
+if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
+vistos.add(clave);
+lista.push(item);
+if (lista.length >= 12) break;
+}
+}
+} catch {}
+}
+return lista;
+}
+
+async function traerVendidosEN(conf, perfil) {
+const lista = [];
+const vistos = new Set();
 
 try {
 const offset = Math.floor(Math.random() * 12);
@@ -1264,6 +1346,7 @@ autor: w.authors?.map(a => a.name).filter(Boolean).join(", ") || null,
 editorial: null,
 anio: w.first_publish_year || null,
 genero: conf.nombre,
+idioma: "en",
 caratula: w.cover_id > 0 ? `https://covers.openlibrary.org/b/id/${w.cover_id}-L.jpg` : null
 };
 const clave = normalizar(item.titulo);
@@ -1277,27 +1360,12 @@ if (lista.length >= 12) break;
 
 if (lista.length < 6) {
 try {
-const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=20&orderBy=relevance&q=${encodeURIComponent(conf.gb)}`);
+const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=16&langRestrict=en&orderBy=relevance&q=${encodeURIComponent(conf.gb)}`);
 if (rG.ok) {
 const dG = await rG.json();
 for (const it of (dG.items || [])) {
-const v = it.volumeInfo || {};
-if (!v.title) continue;
-const ids = v.industryIdentifiers || [];
-const isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "ISBN_10"))?.identifier || null;
-const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail;
-const item = {
-isbn,
-titulo: v.title,
-autor: v.authors?.join(", ") || null,
-editorial: v.publisher || null,
-anio: extraerAnio(v.publishedDate),
-genero: v.categories?.[0] || conf.nombre,
-paginas: v.pageCount || null,
-idioma: v.language || null,
-descripcion: v.description ? limpiarHtml(v.description) : null,
-caratula: img ? img.replace(/^http:\/\//i, "https://") : null
-};
+const item = mapearGoogleVolume(it, conf.nombre);
+if (!item) continue;
 const clave = normalizar(item.titulo);
 if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
 vistos.add(clave);
@@ -1306,6 +1374,35 @@ if (lista.length >= 12) break;
 }
 }
 } catch {}
+}
+return lista;
+}
+
+async function descubrirMasVendidos() {
+const conf = categoriasConfig.find(c => c.key === catActiva) || categoriasConfig[0];
+const perfil = analizarPerfilLectura();
+
+$("tituloSeccionDescubrir").textContent = `Superventas · ${conf.nombre}`;
+$("estadoDescubrir").textContent = `Cargando los más populares en ${conf.nombre}...`;
+
+let lista = [];
+if (idiomaDescubrir === "es") {
+lista = await traerVendidosES(conf, perfil);
+} else if (idiomaDescubrir === "en") {
+lista = await traerVendidosEN(conf, perfil);
+} else {
+const [esList, enList] = await Promise.all([traerVendidosES(conf, perfil), traerVendidosEN(conf, perfil)]);
+const vistos = new Set();
+const maxLen = Math.max(esList.length, enList.length);
+for (let i = 0; i < maxLen && lista.length < 12; i++) {
+for (const cand of [esList[i], enList[i]]) {
+if (!cand || lista.length >= 12) continue;
+const k = normalizar(cand.titulo);
+if (vistos.has(k)) continue;
+vistos.add(k);
+lista.push(cand);
+}
+}
 }
 
 if (!lista.length) {
@@ -1327,12 +1424,19 @@ try { localStorage.setItem("rovi_gemini_key", apiKey); } catch {}
 const perfil = analizarPerfilLectura();
 if (!perfil.base.length) throw new Error("Agrega algunos libros a tu biblioteca primero.");
 
+const reglaIdioma = idiomaDescubrir === "es"
+? "Recomienda libros en ESPAÑOL (incluyendo autores hispanohablantes y traducciones reconocidas al español)."
+: idiomaDescubrir === "en"
+? "Recomienda libros en INGLÉS con sus títulos originales en inglés."
+: "Incluye una mezcla equilibrada de libros en ESPAÑOL (autores hispanohablantes o ediciones en español) y en INGLÉS.";
+
 $("tituloSeccionDescubrir").textContent = "Recomendados con IA";
 $("estadoDescubrir").textContent = "Consultando a Gemini según tus gustos de lectura...";
 const muestra = perfil.base.slice(0, 40).map(l => `- ${l.titulo}${l.autor ? ` (${l.autor})` : ""}${l.genero ? ` [${l.genero}]` : ""}`).join("\n");
 const prompt = `Basándote en estos libros que el usuario ha leído o tiene en su biblioteca:\n${muestra}\n\nRecomienda exactamente 9 libros NUEVOS que NO estén en esa lista, variados (no todos del mismo autor) y que encajen con sus gustos.
+${reglaIdioma}
 Devuelve ÚNICAMENTE un arreglo JSON válido (sin texto adicional ni bloques markdown) con este formato:
-[{"titulo":"Título en español si existe","autor":"Autor","anio":2020,"genero":"Género","motivo":"Razón breve en 1 línea en español"}]`;
+[{"titulo":"Título del libro","autor":"Autor","anio":2020,"genero":"Género","motivo":"Razón breve en 1 línea en español"}]`;
 
 const resp = await fetch(
 `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -1410,6 +1514,11 @@ $("volverDescubrir").onclick = () => {
 $("vistaDescubrir").hidden = true;
 $("app").hidden = false;
 window.scrollTo(0, 0);
+};
+
+$("idiomaDescubrir").onchange = e => {
+aplicarIdiomaDescubrir(e.target.value);
+intentar(ejecutarDescubrir)();
 };
 
 $("infoDescubrirBtn").onclick = () => {
