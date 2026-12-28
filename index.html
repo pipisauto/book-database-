@@ -84,9 +84,11 @@ dialog::backdrop{background:#0009}
 .auth-tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;font-weight:600;color:var(--suave)}
 .auth-tabs button.activo{background:var(--caja);color:var(--texto);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .auth-msg{font-size:14px;padding:10px 12px;border-radius:8px;margin:10px 0;background:var(--fondo);border:1px solid var(--linea);line-height:1.4}
-/* Cabecera de diálogo con botón de información */
-.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.dialog-head h2{margin:0}
+/* Barra superior con botón Volver en los diálogos */
+.dialog-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--linea)}
+.btn-volver{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--color);padding:6px 10px 6px 2px;font-size:15px;font-weight:600;border-radius:8px;width:auto}
+.btn-volver:hover{background:var(--caja)}
+.btn-volver svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .btn-info{width:30px;height:30px;padding:0;border-radius:999px;font-weight:700;font-style:italic;font-family:Georgia,serif;font-size:16px;line-height:1;display:grid;place-items:center;flex-shrink:0;border:1.5px solid var(--color);color:var(--color);background:var(--caja)}
 .btn-info[aria-expanded="true"]{background:var(--color);color:#fff}
 .info-box{background:var(--caja);border:1px solid var(--linea);border-left:4px solid var(--color);border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--texto)}
@@ -248,10 +250,14 @@ dialog::backdrop{background:#0009}
 
 <dialog id="ventana">
 <form id="formLibro">
-<div class="dialog-head">
-<h2 id="tituloVentana"></h2>
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverLibro">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Mis libros
+</button>
 <button type="button" id="compartirLibro" hidden style="padding:7px 12px;font-size:14px">📤 Compartir</button>
 </div>
+<h2 id="tituloVentana" style="margin-top:0"></h2>
 
 <div class="modo-bar" id="modoBar">
 <span>Agregar por:</span>
@@ -309,7 +315,13 @@ dialog::backdrop{background:#0009}
 </dialog>
 
 <dialog id="ventanaEstante">
-<h2>Escanear estante</h2>
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverEstante">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Mis libros
+</button>
+</div>
+<h2 style="margin-top:0">Escanear estante</h2>
 <label>Clave API de Gemini (se guarda solo en tu dispositivo)
 <input id="geminiKey" type="password" placeholder="AIza...">
 </label>
@@ -338,10 +350,14 @@ dialog::backdrop{background:#0009}
 </dialog>
 
 <dialog id="ventanaDescubrir">
-<div class="dialog-head">
-<h2>✨ Descubrir libros</h2>
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverDescubrir">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Mis libros
+</button>
 <button type="button" id="infoDescubrirBtn" class="btn-info" aria-label="Cómo funciona Descubrir" aria-expanded="false" title="Cómo funciona">i</button>
 </div>
+<h2 style="margin-top:0">✨ Descubrir libros</h2>
 <div id="infoDescubrirBox" class="info-box" hidden>
 <b>¿Cómo funciona Descubrir?</b>
 <ul>
@@ -994,7 +1010,7 @@ $("tabDescAuto").onclick = () => { cambiarModoDescubrir("auto"); $("generarDescu
 $("tabDescVendidos").onclick = () => { cambiarModoDescubrir("vendidos"); intentar(ejecutarDescubrir)(); };
 $("tabDescIA").onclick = () => { cambiarModoDescubrir("ia"); $("generarDescubrir").textContent = "Buscar con IA"; };
 $("catVendidos").onchange = intentar(ejecutarDescubrir);
-$("cerrarDescubrir").onclick = () => $("ventanaDescubrir").close();
+$("cerrarDescubrir").onclick = $("volverDescubrir").onclick = () => $("ventanaDescubrir").close();
 $("geminiKeyDescubrir").onchange = () => {
 try { localStorage.setItem("rovi_gemini_key", $("geminiKeyDescubrir").value.trim()); } catch {}
 };
@@ -1279,7 +1295,7 @@ $("analizarEstante").disabled = true;
 $("ventanaEstante").showModal();
 };
 
-$("cerrarEstante").onclick = () => $("ventanaEstante").close();
+$("cerrarEstante").onclick = $("volverEstante").onclick = () => $("ventanaEstante").close();
 
 $("geminiKey").onchange = () => {
 try { localStorage.setItem("rovi_gemini_key", $("geminiKey").value.trim()); } catch {}
@@ -1686,7 +1702,7 @@ $("buscar").oninput = $("filtro").onchange = pintar;
 $("ordenar").onchange = e => { aplicarOrden(e.target.value); pintar(); };
 $("vistaLista").onchange = e => aplicarVista(e.target.value);
 $("limpiarBuscar").onclick = () => { $("buscar").value = ""; pintar(); $("buscar").focus(); };
-$("cancelar").onclick = () => $("ventana").close();
+$("cancelar").onclick = $("volverLibro").onclick = () => $("ventana").close();
 $("ventana").onclose = pararCamara;
 $("completar").onclick = intentar(completar);
 $("escanear").onclick = intentar(async () => {
