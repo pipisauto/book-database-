@@ -73,12 +73,13 @@ dialog::backdrop{background:#0009}
 .modo-tabs{display:flex;flex:1;background:rgba(0,0,0,.22);border-radius:8px;padding:3px;gap:3px}
 .modo-tabs button{flex:1;border:0;background:transparent;color:#fff;padding:7px 10px;border-radius:6px;font-size:14px;font-weight:600}
 .modo-tabs button.activo{background:#fff;color:var(--color)}
-#resultadosOnline{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px;max-height:300px;overflow:auto}
+#resultadosOnline,#resultadosDescubrir{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px;max-height:360px;overflow:auto}
 .res-libro{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--linea);border-radius:10px;background:var(--caja)}
 .res-tapa{width:46px;height:68px;flex-shrink:0;border-radius:5px;background:var(--color);color:#fff;object-fit:cover;display:grid;place-items:center;font-size:10px;text-align:center;padding:3px}
 .res-info{flex:1;min-width:0}
 .res-info b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .res-info small{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.res-motivo{display:block;font-size:12px;color:var(--texto);margin-top:4px;line-height:1.3;white-space:normal}
 .res-fuente{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:var(--fondo);border:1px solid var(--linea);color:var(--suave);margin-top:4px}
 .res-acciones{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
 .res-acciones button{padding:6px 10px;font-size:12px;white-space:nowrap}
@@ -148,6 +149,7 @@ dialog::backdrop{background:#0009}
 <div class="fila">
 <button id="nuevo" class="principal">+ Agregar libro</button>
 <button id="estanteBtn" type="button" class="principal">📷 Escanear estante</button>
+<button id="descubrirBtn" type="button" class="principal">✨ Descubrir</button>
 <button id="importarBtn" type="button">Importar CSV (CLZ)</button>
 <button id="buscarCaratulasBtn" type="button">Buscar carátulas</button>
 <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
@@ -279,6 +281,28 @@ dialog::backdrop{background:#0009}
 </div>
 </dialog>
 
+<dialog id="ventanaDescubrir">
+<h2>✨ Descubrir libros</h2>
+<div class="modo-bar">
+<span>Modo:</span>
+<div class="modo-tabs">
+<button type="button" id="tabDescAuto" class="activo">Automático</button>
+<button type="button" id="tabDescIA">Con IA (Gemini)</button>
+</div>
+</div>
+<div id="wrapKeyDescubrir" hidden>
+<label>Clave API de Gemini (la misma del escáner de estante)
+<input id="geminiKeyDescubrir" type="password" placeholder="AIza...">
+</label>
+</div>
+<div class="fila">
+<button type="button" id="generarDescubrir" class="principal">Buscar sugerencias</button>
+<button type="button" id="cerrarDescubrir">Cerrar</button>
+</div>
+<div id="estadoDescubrir" class="nota-api"></div>
+<div id="resultadosDescubrir"></div>
+</dialog>
+
 <script>
 const SUPABASE_URL = "https://awpkekvynaaizaiwerpq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1L163boNZjc47d-W7OQuoA_el-N6q8d";
@@ -291,13 +315,14 @@ const ordenesValidos = ["titulo-asc","titulo-desc","autor-asc","autor-desc","ubi
 let usuario, libros = [], actual = null, caratula = null, archivo = null, camara = null, ultimoLoteIds = [];
 let buscandoCaratulas = false, cancelarBusqueda = false;
 let archivoEstante = null, detectadosEstante = [];
-let modoAuth = "entrar", enRecuperacion = false;
+let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "auto";
 
 const revisar = r => { if (r.error) throw r.error; return r.data; };
 const intentar = fn => async e => {
 e?.preventDefault();
 try { await fn(e); } catch (err) { alert("Error: " + (err.message || err)); }
 };
+const normalizar = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
 function mostrarMensajeAuth(texto) {
 $("authMsg").textContent = texto || "";
@@ -389,11 +414,10 @@ return el;
 }
 
 function pintar() {
-const normal = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const q = normal($("buscar").value.trim()), estado = $("filtro").value;
+const q = normalizar($("buscar").value), estado = $("filtro").value;
 $("limpiarBuscar").hidden = !$("buscar").value;
 const filtrados = libros.filter(l => (!estado || l.estado === estado) &&
-normal([l.titulo,l.autor,l.isbn,l.editorial,l.genero,l.ubicacion,l.fecha_lectura].join(" ")).includes(q));
+normalizar([l.titulo,l.autor,l.isbn,l.editorial,l.genero,l.ubicacion,l.fecha_lectura].join(" ")).includes(q));
 const visibles = ordenarLista(filtrados);
 $("total").textContent = `${visibles.length} de ${libros.length} libros`;
 $("lista").replaceChildren(...visibles.map(l => {
@@ -456,6 +480,257 @@ const c = camara;
 camara = null;
 if (c) { try { await c.stop(); c.clear(); } catch {} }
 }
+
+// --- Descubrir libros (Híbrido: Google Books + Gemini IA) ---
+function cambiarModoDescubrir(modo) {
+modoDescubrir = modo;
+const esIA = modo === "ia";
+$("tabDescAuto").classList.toggle("activo", !esIA);
+$("tabDescIA").classList.toggle("activo", esIA);
+$("wrapKeyDescubrir").hidden = !esIA;
+if (esIA) {
+try { $("geminiKeyDescubrir").value = localStorage.getItem("rovi_gemini_key") || ""; } catch {}
+}
+}
+
+function analizarPerfilLectura() {
+const leidos = libros.filter(l => l.estado === "Leído");
+const base = leidos.length >= 3 ? leidos : libros;
+const contar = arr => {
+const mapa = new Map();
+arr.forEach(v => {
+const limpio = String(v || "").trim();
+if (!limpio) return;
+const k = normalizar(limpio);
+const prev = mapa.get(k);
+mapa.set(k, { texto: prev?.texto || limpio, n: (prev?.n || 0) + 1 });
+});
+return [...mapa.values()].sort((a, b) => b.n - a.n).map(x => x.texto);
+};
+const autores = contar(base.flatMap(l => String(l.autor || "").split(/[,;&]/)));
+const generos = contar(base.flatMap(l => String(l.genero || "").split(/[,;/]/)));
+const existentesTitulos = new Set(libros.map(l => normalizar(l.titulo)));
+const existentesIsbn = new Set(libros.map(l => String(l.isbn || "").replace(/[^0-9Xx]/g, "")).filter(Boolean));
+return { base, usandoLeidos: leidos.length >= 3, autores, generos, existentesTitulos, existentesIsbn };
+}
+
+function yaTieneLibro(item, perfil) {
+const t = normalizar(item.titulo);
+if (!t || perfil.existentesTitulos.has(t)) return true;
+const isbn = String(item.isbn || "").replace(/[^0-9Xx]/g, "");
+if (isbn && perfil.existentesIsbn.has(isbn)) return true;
+return false;
+}
+
+function pintarSugerencias(lista) {
+$("resultadosDescubrir").replaceChildren(...lista.map(item => {
+const card = crear("div", "", "res-libro");
+let tapa;
+if (item.caratula) {
+tapa = crear("img", "", "res-tapa");
+tapa.src = item.caratula;
+tapa.alt = "";
+tapa.loading = "lazy";
+tapa.onerror = () => tapa.replaceWith(crear("div", "Sin tapa", "res-tapa"));
+} else {
+tapa = crear("div", "Sin tapa", "res-tapa");
+}
+
+const info = crear("div", "", "res-info");
+const meta = [item.autor, item.anio, item.genero].filter(Boolean).join(" · ");
+info.append(
+crear("b", item.titulo),
+crear("small", meta || "Sin detalles")
+);
+if (item.motivo) info.append(crear("span", item.motivo, "res-motivo"));
+
+const acc = crear("div", "", "res-acciones");
+const btnAdd = crear("button", "+ Quiero leer", "principal");
+btnAdd.type = "button";
+btnAdd.onclick = intentar(async () => {
+btnAdd.disabled = true;
+btnAdd.textContent = "Guardando...";
+try {
+const datos = {
+isbn: item.isbn || null,
+titulo: item.titulo,
+autor: item.autor || null,
+editorial: item.editorial || null,
+anio: item.anio || null,
+genero: item.genero || null,
+estado: "Por leer",
+caratula: item.caratula || null
+};
+revisar(await db.from("libros").insert(datos));
+await cargar();
+btnAdd.textContent = "✓ Agregado";
+} catch (err) {
+btnAdd.disabled = false;
+btnAdd.textContent = "+ Quiero leer";
+throw err;
+}
+});
+
+acc.append(btnAdd);
+card.append(tapa, info, acc);
+return card;
+}));
+}
+
+async function descubrirAutomatico() {
+const perfil = analizarPerfilLectura();
+const consultas = [];
+perfil.autores.slice(0, 3).forEach(a => consultas.push({ q: `inauthor:"${a}"`, motivo: `Porque lees a ${a}` }));
+perfil.generos.slice(0, 2).forEach(g => consultas.push({ q: `subject:"${g}"`, motivo: `Género frecuente: ${g}` }));
+if (!consultas.length) throw new Error("Agrega al menos un par de libros con autor o género para poder recomendarte títulos.");
+
+$("estadoDescubrir").textContent = perfil.usandoLeidos
+? `Analizando tus libros leídos (${perfil.autores.slice(0, 2).join(", ") || perfil.generos[0]})...`
+: "Analizando tu biblioteca para encontrar libros similares...";
+
+const startIdx = Math.floor(Math.random() * 6);
+const respuestas = await Promise.all(consultas.map(c =>
+fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=6&startIndex=${startIdx}&q=${encodeURIComponent(c.q)}`)
+.then(r => r.ok ? r.json() : { items: [] })
+.then(d => ({ motivo: c.motivo, items: d.items || [] }))
+.catch(() => ({ motivo: c.motivo, items: [] }))
+));
+
+const vistos = new Set();
+const sugerencias = [];
+for (const grupo of respuestas) {
+for (const it of grupo.items) {
+const v = it.volumeInfo || {};
+if (!v.title) continue;
+const ids = v.industryIdentifiers || [];
+const isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "ISBN_10"))?.identifier || null;
+const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail;
+const item = {
+isbn,
+titulo: v.title,
+autor: v.authors?.join(", ") || null,
+editorial: v.publisher || null,
+anio: extraerAnio(v.publishedDate),
+genero: v.categories?.[0] || null,
+caratula: img ? img.replace(/^http:\/\//i, "https://") : null,
+motivo: grupo.motivo
+};
+const clave = normalizar(item.titulo);
+if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
+vistos.add(clave);
+sugerencias.push(item);
+if (sugerencias.length >= 12) break;
+}
+if (sugerencias.length >= 12) break;
+}
+
+if (!sugerencias.length) {
+$("estadoDescubrir").textContent = "No encontré títulos nuevos ahora. Pulsa de nuevo para probar otra combinación.";
+return;
+}
+$("estadoDescubrir").textContent = `${sugerencias.length} sugerencias basadas en ${perfil.usandoLeidos ? "tus libros leídos" : "tu biblioteca"}:`;
+pintarSugerencias(sugerencias);
+}
+
+async function descubrirConIA() {
+const apiKey = $("geminiKeyDescubrir").value.trim();
+if (!apiKey) throw new Error("Ingresa tu clave API de Gemini para usar las sugerencias con IA.");
+try { localStorage.setItem("rovi_gemini_key", apiKey); } catch {}
+
+const perfil = analizarPerfilLectura();
+if (!perfil.base.length) throw new Error("Agrega algunos libros a tu biblioteca primero.");
+
+$("estadoDescubrir").textContent = "Consultando a Gemini según tus gustos de lectura...";
+const muestra = perfil.base.slice(0, 40).map(l => `- ${l.titulo}${l.autor ? ` (${l.autor})` : ""}${l.genero ? ` [${l.genero}]` : ""}`).join("\n");
+const prompt = `Basándote en estos libros que el usuario ha leído o tiene en su biblioteca:\n${muestra}\n\nRecomienda exactamente 8 libros NUEVOS que NO estén en esa lista, variados (no todos del mismo autor) y que encajen con sus gustos.
+Devuelve ÚNICAMENTE un arreglo JSON válido (sin texto adicional ni bloques markdown) con este formato:
+[{"titulo":"Título en español si existe","autor":"Autor","anio":2020,"genero":"Género","motivo":"Razón breve en 1 línea en español"}]`;
+
+const resp = await fetch(
+`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+{
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+contents: [{ parts: [{ text: prompt }] }],
+generationConfig: { responseMimeType: "application/json" }
+})
+}
+);
+const data = await resp.json();
+if (!resp.ok) throw new Error(data.error?.message || "Error al consultar Gemini.");
+const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+const limpio = txt.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+const lista = JSON.parse(limpio).filter(x => x && x.titulo && !yaTieneLibro(x, perfil));
+
+if (!lista.length) {
+$("estadoDescubrir").textContent = "No pude generar recomendaciones nuevas. Intenta de nuevo.";
+return;
+}
+
+$("estadoDescubrir").textContent = "Buscando carátulas para las recomendaciones...";
+const enriquecidos = await Promise.all(lista.map(async item => {
+try {
+const q = item.autor ? `intitle:${item.titulo} inauthor:${item.autor}` : `intitle:${item.titulo}`;
+const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=1&q=" + encodeURIComponent(q));
+if (r.ok) {
+const v = (await r.json()).items?.[0]?.volumeInfo;
+if (v) {
+const ids = v.industryIdentifiers || [];
+const isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "ISBN_10"))?.identifier || null;
+const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail;
+return {
+...item,
+isbn,
+editorial: v.publisher || null,
+anio: item.anio || extraerAnio(v.publishedDate),
+caratula: img ? img.replace(/^http:\/\//i, "https://") : null
+};
+}
+}
+} catch {}
+return item;
+}));
+
+$("estadoDescubrir").textContent = `${enriquecidos.length} recomendaciones personalizadas con IA:`;
+pintarSugerencias(enriquecidos);
+}
+
+$("descubrirBtn").onclick = () => {
+if (!libros.length) return alert("Agrega algunos libros primero para que pueda recomendarte lecturas.");
+$("resultadosDescubrir").replaceChildren();
+$("estadoDescubrir").textContent = "Elige el modo y pulsa 'Buscar sugerencias'.";
+cambiarModoDescubrir("auto");
+$("ventanaDescubrir").showModal();
+intentar(async () => {
+$("generarDescubrir").disabled = true;
+$("generarDescubrir").textContent = "Buscando...";
+try { await descubrirAutomatico(); }
+finally { $("generarDescubrir").disabled = false; $("generarDescubrir").textContent = "Otras sugerencias"; }
+})();
+};
+
+$("tabDescAuto").onclick = () => cambiarModoDescubrir("auto");
+$("tabDescIA").onclick = () => cambiarModoDescubrir("ia");
+$("cerrarDescubrir").onclick = () => $("ventanaDescubrir").close();
+$("geminiKeyDescubrir").onchange = () => {
+try { localStorage.setItem("rovi_gemini_key", $("geminiKeyDescubrir").value.trim()); } catch {}
+};
+
+$("generarDescubrir").onclick = intentar(async () => {
+const btn = $("generarDescubrir");
+btn.disabled = true;
+btn.textContent = "Buscando...";
+$("resultadosDescubrir").replaceChildren();
+try {
+if (modoDescubrir === "ia") await descubrirConIA();
+else await descubrirAutomatico();
+} finally {
+btn.disabled = false;
+btn.textContent = "Otras sugerencias";
+}
+});
+// --- Fin descubrir libros ---
 
 // --- Buscador online por Autor / Título / Editorial / Año ---
 async function buscarOnlineMulti() {
@@ -973,7 +1248,7 @@ return m ? Number(m[1]) : null;
 function convertirFilaCLZ(fila) {
 const norm = {};
 for (const [k, v] of Object.entries(fila)) {
-const clave = k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+const clave = normalizar(k);
 if (v != null && String(v).trim() !== "") norm[clave] = String(v).trim();
 }
 const tomar = (...nombres) => {
