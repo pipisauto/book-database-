@@ -348,7 +348,7 @@ Mis libros
 <div id="infoDescubrirBox" class="info-box" hidden>
 <b>¿Cómo funciona Descubrir?</b>
 <ul>
-<li><b>Idioma:</b> Elige arriba si quieres ver libros en <i>Español e Inglés</i>, <i>Solo Español</i> o <i>Solo Inglés</i>.</li>
+<li><b>Idioma:</b> Elige arriba entre <i>Español e Inglés</i>, <i>Solo Español</i> (ediciones y editoriales en español) o <i>Solo Inglés</i>.</li>
 <li><b>Superventas y Categorías:</b> Explora los libros más populares en cada categoría tocando los círculos.</li>
 <li><b>Para ti:</b> Analiza tus libros marcados como <i>Leído</i> (o toda tu biblioteca) y busca autores y géneros afines automáticamente.</li>
 <li><b>Con IA (Gemini):</b> Recomienda 9 libros variados de otros autores explicando por qué podrían gustarte (usa tu clave API de Gemini).</li>
@@ -926,15 +926,24 @@ prompt("Copia este texto para compartir:", texto);
 
 // --- Página completa Descubrir (Top + Categorías + Superventas + Ficha detalle + Idioma) ---
 const categoriasConfig = [
-{ key: "fiction", nombre: "Ficción", icono: "📖", bg: "linear-gradient(135deg,#2b6cb0,#1a365d)", ol: "fiction", gb: 'subject:"fiction" bestseller', esQ: "novela ficcion" },
-{ key: "history", nombre: "Historia", icono: "🏛️", bg: "linear-gradient(135deg,#975a16,#744210)", ol: "history", gb: 'subject:"history" bestseller', esQ: "historia" },
-{ key: "thriller", nombre: "Thriller", icono: "🔍", bg: "linear-gradient(135deg,#9b2c2c,#4a0e0e)", ol: "thriller", gb: 'subject:"thriller" bestseller', esQ: "misterio thriller novela negra" },
-{ key: "science_fiction", nombre: "Ciencia fic.", icono: "🚀", bg: "linear-gradient(135deg,#553c9a,#322659)", ol: "science_fiction", gb: 'subject:"science fiction" bestseller', esQ: "ciencia ficcion" },
-{ key: "fantasy", nombre: "Fantasía", icono: "🐉", bg: "linear-gradient(135deg,#285e61,#1d4044)", ol: "fantasy", gb: 'subject:"fantasy" bestseller', esQ: "fantasia novela" },
-{ key: "biography", nombre: "Biografías", icono: "👤", bg: "linear-gradient(135deg,#b7791f,#744210)", ol: "biography", gb: 'subject:"biography" bestseller', esQ: "biografia memorias" },
-{ key: "business", nombre: "Negocios", icono: "💼", bg: "linear-gradient(135deg,#2f855a,#1c4532)", ol: "business", gb: 'subject:"business" bestseller', esQ: "negocios finanzas empresa" },
-{ key: "self_help", nombre: "Psicología", icono: "🧠", bg: "linear-gradient(135deg,#c05621,#7b341e)", ol: "self-help", gb: 'subject:"self-help" bestseller', esQ: "psicologia desarrollo personal" },
-{ key: "young_adult", nombre: "Juvenil", icono: "🌟", bg: "linear-gradient(135deg,#b83280,#702459)", ol: "young_adult", gb: 'subject:"young adult" bestseller', esQ: "literatura juvenil" }
+{ key: "fiction", nombre: "Ficción", icono: "📖", bg: "linear-gradient(135deg,#2b6cb0,#1a365d)", ol: "fiction", gb: 'subject:"fiction" bestseller',
+  esQs: ["novela Alfaguara", "novela Planeta", "novela Anagrama", "novela Sudamericana", "novela Tusquets", "novela Salamandra"] },
+{ key: "history", nombre: "Historia", icono: "🏛️", bg: "linear-gradient(135deg,#975a16,#744210)", ol: "history", gb: 'subject:"history" bestseller',
+  esQs: ["historia Crítica", "historia Debate", "historia Planeta", "historia América Latina", "historia siglo XX"] },
+{ key: "thriller", nombre: "Thriller", icono: "🔍", bg: "linear-gradient(135deg,#9b2c2c,#4a0e0e)", ol: "thriller", gb: 'subject:"thriller" bestseller',
+  esQs: ["novela negra Planeta", "thriller Plaza Janes", "misterio Salamandra", "novela policiaca Alfaguara", "suspenso novela"] },
+{ key: "science_fiction", nombre: "Ciencia fic.", icono: "🚀", bg: "linear-gradient(135deg,#553c9a,#322659)", ol: "science_fiction", gb: 'subject:"science fiction" bestseller',
+  esQs: ["ciencia ficción Minotauro", "ciencia ficción Nova", "ciencia ficción Debolsillo", "distopía novela"] },
+{ key: "fantasy", nombre: "Fantasía", icono: "🐉", bg: "linear-gradient(135deg,#285e61,#1d4044)", ol: "fantasy", gb: 'subject:"fantasy" bestseller',
+  esQs: ["fantasía Minotauro", "fantasía Salamandra", "fantasía épica novela", "novela fantástica Planeta"] },
+{ key: "biography", nombre: "Biografías", icono: "👤", bg: "linear-gradient(135deg,#b7791f,#744210)", ol: "biography", gb: 'subject:"biography" bestseller',
+  esQs: ["biografía Debate", "memorias Tusquets", "biografía Planeta", "autobiografía Alfaguara"] },
+{ key: "business", nombre: "Negocios", icono: "💼", bg: "linear-gradient(135deg,#2f855a,#1c4532)", ol: "business", gb: 'subject:"business" bestseller',
+  esQs: ["finanzas personales Planeta", "negocios empresa Gestión 2000", "economía Debate", "emprendimiento liderazgo"] },
+{ key: "self_help", nombre: "Psicología", icono: "🧠", bg: "linear-gradient(135deg,#c05621,#7b341e)", ol: "self-help", gb: 'subject:"self-help" bestseller',
+  esQs: ["psicología Paidós", "desarrollo personal Planeta", "hábitos psicología", "autoayuda Urano"] },
+{ key: "young_adult", nombre: "Juvenil", icono: "🌟", bg: "linear-gradient(135deg,#b83280,#702459)", ol: "young_adult", gb: 'subject:"young adult" bestseller',
+  esQs: ["novela juvenil Montena", "literatura juvenil Alfaguara", "juvenil Planeta", "juvenil SM"] }
 ];
 
 function pintarCategorias() {
@@ -1020,6 +1029,28 @@ motivo
 };
 }
 
+function extraerEdicionEspanolOL(d, generoFallback = null, motivo = null) {
+const eds = d.editions?.docs || [];
+const edEs = eds.find(e => Array.isArray(e.language) && e.language.includes("spa")) || null;
+// Si no hay edición española explícita y el título parece inglés, descartar
+if (!edEs) return null;
+const isbn = (edEs.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || edEs.isbn?.[0] || null;
+const coverId = edEs.cover_i > 0 ? edEs.cover_i : null;
+return {
+workKey: d.key || null,
+isbn,
+titulo: edEs.title || d.title,
+autor: d.author_name?.join(", ") || null,
+editorial: edEs.publisher?.[0] || d.publisher?.[0] || null,
+anio: extraerAnio(edEs.publish_date?.[0]) || d.first_publish_year || null,
+genero: generoFallback || d.subject?.[0] || null,
+paginas: edEs.number_of_pages || d.number_of_pages_median || null,
+idioma: "es",
+caratula: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg` : null,
+motivo
+};
+}
+
 function pintarChipsDetalle(item) {
 const chips = [];
 if (item.paginas) chips.push(`📄 ${item.paginas} páginas`);
@@ -1065,24 +1096,17 @@ $("ventanaDetalleDescubrir").showModal();
 if (item.descripcion && item.paginas) return;
 
 const refItem = item;
-try {
-if (item.workKey && !item.descripcion) {
-try {
-const rW = await fetch(`https://openlibrary.org${item.workKey}.json`);
-if (rW.ok) {
-const w = await rW.json();
-const desc = typeof w.description === "string" ? w.description : w.description?.value;
-if (desc) item.descripcion = limpiarHtml(desc);
-}
-} catch {}
-}
+const prefiereES = item.idioma?.startsWith("es") || idiomaDescubrir === "es";
+const langQ = prefiereES ? "&langRestrict=es" : (idiomaDescubrir === "en" ? "&langRestrict=en" : "");
 
+try {
+// 1. Consultar primero en Google Books respetando el idioma del libro
 if (!item.descripcion || !item.paginas || !item.editorial || !item.isbn) {
 try {
 const q = item.isbn
 ? `isbn:${item.isbn}`
 : (item.autor ? `intitle:${item.titulo} inauthor:${item.autor}` : `intitle:${item.titulo}`);
-const rG = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=1&q=" + encodeURIComponent(q));
+const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=1${langQ}&q=${encodeURIComponent(q)}`);
 if (rG.ok) {
 const v = (await rG.json()).items?.[0]?.volumeInfo;
 if (v) {
@@ -1099,10 +1123,22 @@ item.isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "IS
 }
 } catch {}
 }
+
+// 2. Si todavía falta sinopsis y NO estamos restringidos a español, consultar Open Library
+if (item.workKey && !item.descripcion && !prefiereES) {
+try {
+const rW = await fetch(`https://openlibrary.org${item.workKey}.json`);
+if (rW.ok) {
+const w = await rW.json();
+const desc = typeof w.description === "string" ? w.description : w.description?.value;
+if (desc) item.descripcion = limpiarHtml(desc);
+}
+} catch {}
+}
 } finally {
 if (detalleActual === refItem) {
 pintarChipsDetalle(item);
-$("detSinopsis").textContent = item.descripcion || "No hay sinopsis disponible para este libro en las bases de datos públicas.";
+$("detSinopsis").textContent = item.descripcion || "No hay sinopsis disponible en español para esta edición en las bases de datos públicas.";
 }
 }
 }
@@ -1197,7 +1233,7 @@ const vistos = new Set();
 const sugerencias = [];
 
 const respuestasG = await Promise.all(consultas.map(c =>
-fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=6&startIndex=${startIdx}${langParamG}&q=${encodeURIComponent(c.q)}`)
+fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=8&printType=books&startIndex=${startIdx}${langParamG}&q=${encodeURIComponent(c.q)}`)
 .then(r => r.ok ? r.json() : { items: [] })
 .then(d => ({ motivo: c.motivo, items: d.items || [] }))
 .catch(() => ({ motivo: c.motivo, items: [] }))
@@ -1207,6 +1243,7 @@ for (const grupo of respuestasG) {
 for (const it of grupo.items) {
 const item = mapearGoogleVolume(it, null, grupo.motivo);
 if (!item) continue;
+if (idiomaDescubrir !== "mix" && item.idioma && !item.idioma.startsWith(idiomaDescubrir)) continue;
 const clave = normalizar(item.titulo);
 if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
 vistos.add(clave);
@@ -1220,8 +1257,8 @@ if (sugerencias.length < 4) {
 const respuestasOL = await Promise.all(consultas.map(c => {
 const paramsObj = {
 [c.tipo]: c.valor,
-limit: 8,
-fields: "key,title,author_name,publisher,first_publish_year,isbn,cover_i,subject,number_of_pages_median"
+limit: 10,
+fields: "key,title,author_name,publisher,first_publish_year,isbn,cover_i,subject,number_of_pages_median,editions,editions.title,editions.publisher,editions.cover_i,editions.language,editions.isbn,editions.publish_date,editions.number_of_pages"
 };
 if (idiomaDescubrir === "es") paramsObj.language = "spa";
 else if (idiomaDescubrir === "en") paramsObj.language = "eng";
@@ -1233,8 +1270,13 @@ return fetch("https://openlibrary.org/search.json?" + new URLSearchParams(params
 for (const grupo of respuestasOL) {
 for (const d of grupo.docs) {
 if (!d.title) continue;
+let item;
+if (idiomaDescubrir === "es") {
+item = extraerEdicionEspanolOL(d, null, grupo.motivo);
+if (!item) continue;
+} else {
 const isbn = (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || d.isbn?.[0] || null;
-const item = {
+item = {
 workKey: d.key || null,
 isbn,
 titulo: d.title,
@@ -1243,10 +1285,11 @@ editorial: d.publisher?.[0] || null,
 anio: d.first_publish_year || null,
 genero: d.subject?.[0] || null,
 paginas: d.number_of_pages_median || null,
-idioma: idiomaDescubrir === "es" ? "es" : (idiomaDescubrir === "en" ? "en" : null),
+idioma: idiomaDescubrir === "en" ? "en" : null,
 caratula: d.cover_i > 0 ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : null,
 motivo: grupo.motivo
 };
+}
 const clave = normalizar(item.titulo);
 if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
 vistos.add(clave);
@@ -1268,35 +1311,20 @@ pintarSugerencias(sugerencias);
 async function traerVendidosES(conf, perfil) {
 const lista = [];
 const vistos = new Set();
+const qElegida = conf.esQs[Math.floor(Math.random() * conf.esQs.length)];
 const startIdx = Math.floor(Math.random() * 6);
 
-// 1. Open Library filtrado en español (sin límites estrictos)
+// 1. Priorizar Google Books con langRestrict=es (ediciones, portadas y sinopsis reales en español)
 try {
-const params = new URLSearchParams({
-subject: conf.ol,
-language: "spa",
-limit: 20,
-offset: startIdx,
-fields: "key,title,author_name,publisher,first_publish_year,isbn,cover_i,subject,number_of_pages_median"
-});
-const rOL = await fetch("https://openlibrary.org/search.json?" + params);
-if (rOL.ok) {
-const dOL = await rOL.json();
-for (const d of (dOL.docs || [])) {
-if (!d.title) continue;
-const isbn = (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || d.isbn?.[0] || null;
-const item = {
-workKey: d.key || null,
-isbn,
-titulo: d.title,
-autor: d.author_name?.join(", ") || null,
-editorial: d.publisher?.[0] || null,
-anio: d.first_publish_year || null,
-genero: conf.nombre,
-paginas: d.number_of_pages_median || null,
-idioma: "es",
-caratula: d.cover_i > 0 ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : null
-};
+const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=24&printType=books&langRestrict=es&orderBy=relevance&startIndex=${startIdx}&q=${encodeURIComponent(qElegida)}`);
+if (rG.ok) {
+const dG = await rG.json();
+const candidatos = (dG.items || [])
+.map(it => mapearGoogleVolume(it, conf.nombre))
+.filter(item => item && item.idioma?.startsWith("es"));
+// Priorizar los que tienen carátula y sinopsis
+candidatos.sort((a, b) => (b.caratula ? 2 : 0) + (b.descripcion ? 1 : 0) - ((a.caratula ? 2 : 0) + (a.descripcion ? 1 : 0)));
+for (const item of candidatos) {
 const clave = normalizar(item.titulo);
 if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
 vistos.add(clave);
@@ -1306,14 +1334,20 @@ if (lista.length >= 12) break;
 }
 } catch {}
 
-// 2. Complementar con Google Books en español
-if (lista.length < 8) {
+// 2. Respaldo con Open Library extrayendo ÚNICAMENTE ediciones en español (spa)
+if (lista.length < 6) {
 try {
-const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=16&langRestrict=es&orderBy=relevance&q=${encodeURIComponent(conf.esQ)}`);
-if (rG.ok) {
-const dG = await rG.json();
-for (const it of (dG.items || [])) {
-const item = mapearGoogleVolume(it, conf.nombre);
+const params = new URLSearchParams({
+q: qElegida,
+language: "spa",
+limit: 20,
+fields: "key,title,author_name,publisher,first_publish_year,isbn,cover_i,subject,number_of_pages_median,editions,editions.title,editions.publisher,editions.cover_i,editions.language,editions.isbn,editions.publish_date,editions.number_of_pages"
+});
+const rOL = await fetch("https://openlibrary.org/search.json?" + params);
+if (rOL.ok) {
+const dOL = await rOL.json();
+for (const d of (dOL.docs || [])) {
+const item = extraerEdicionEspanolOL(d, conf.nombre);
 if (!item) continue;
 const clave = normalizar(item.titulo);
 if (vistos.has(clave) || yaTieneLibro(item, perfil)) continue;
@@ -1360,7 +1394,7 @@ if (lista.length >= 12) break;
 
 if (lista.length < 6) {
 try {
-const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=16&langRestrict=en&orderBy=relevance&q=${encodeURIComponent(conf.gb)}`);
+const rG = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=16&printType=books&langRestrict=en&orderBy=relevance&q=${encodeURIComponent(conf.gb)}`);
 if (rG.ok) {
 const dG = await rG.json();
 for (const it of (dG.items || [])) {
@@ -1425,7 +1459,7 @@ const perfil = analizarPerfilLectura();
 if (!perfil.base.length) throw new Error("Agrega algunos libros a tu biblioteca primero.");
 
 const reglaIdioma = idiomaDescubrir === "es"
-? "Recomienda libros en ESPAÑOL (incluyendo autores hispanohablantes y traducciones reconocidas al español)."
+? "Recomienda libros publicados en ESPAÑOL (autores españoles, argentinos, chilenos, latinoamericanos o traducciones editadas en español por Planeta, Alfaguara, Anagrama, Salamandra, Sudamericana, etc.). Usa siempre el título exacto en español."
 : idiomaDescubrir === "en"
 ? "Recomienda libros en INGLÉS con sus títulos originales en inglés."
 : "Incluye una mezcla equilibrada de libros en ESPAÑOL (autores hispanohablantes o ediciones en español) y en INGLÉS.";
@@ -1460,11 +1494,12 @@ $("estadoDescubrir").textContent = "No pude generar recomendaciones nuevas. Inte
 return;
 }
 
+const langParamG = idiomaDescubrir === "mix" ? "" : `&langRestrict=${idiomaDescubrir}`;
 $("estadoDescubrir").textContent = "Buscando carátulas y detalles para las recomendaciones...";
 const enriquecidos = await Promise.all(lista.map(async item => {
 try {
 const q = item.autor ? `intitle:${item.titulo} inauthor:${item.autor}` : `intitle:${item.titulo}`;
-const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=1&q=" + encodeURIComponent(q));
+const r = await fetch(`https://www.googleapis.com/books/v1/volumes?maxResults=1${langParamG}&q=${encodeURIComponent(q)}`);
 if (r.ok) {
 const v = (await r.json()).items?.[0]?.volumeInfo;
 if (v) {
@@ -1477,7 +1512,7 @@ isbn,
 editorial: v.publisher || null,
 anio: item.anio || extraerAnio(v.publishedDate),
 paginas: v.pageCount || null,
-idioma: v.language || null,
+idioma: v.language || (idiomaDescubrir === "es" ? "es" : null),
 descripcion: v.description ? limpiarHtml(v.description) : null,
 caratula: img ? img.replace(/^http:\/\//i, "https://") : null
 };
