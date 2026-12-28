@@ -24,22 +24,38 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .logo-texto{display:flex;flex-direction:column;line-height:1.05}
 .logo-marca{font-size:22px;font-weight:800;letter-spacing:.12em;color:var(--texto)}
 .logo-sub{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--color);margin-top:2px}
-/* Menú lateral (drawer) */
+/* Menú lateral (drawer) estilo cuenta + suscripción */
 #menuFondo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;opacity:0;pointer-events:none;transition:opacity .2s ease}
 #menuFondo.abierto{opacity:1;pointer-events:auto}
-#menuLateral{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:var(--caja);border-right:1px solid var(--linea);z-index:100;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .24s ease;box-shadow:4px 0 24px rgba(0,0,0,.22)}
+#menuLateral{position:fixed;top:0;left:0;bottom:0;width:min(310px,86vw);background:var(--caja);border-right:1px solid var(--linea);z-index:100;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .24s ease;box-shadow:4px 0 24px rgba(0,0,0,.22)}
 #menuLateral.abierto{transform:translateX(0)}
-.menu-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--linea)}
-#cerrarMenu{width:36px;height:36px;padding:0;border:0;background:transparent;color:var(--suave);font-size:24px;line-height:1;display:grid;place-items:center;border-radius:8px}
-#cerrarMenu:hover{background:var(--fondo);color:var(--texto)}
-.menu-lista{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
-.menu-item{width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--texto);font-weight:500;display:flex;align-items:center;gap:10px}
+.menu-banner{position:relative;padding:18px 16px 14px;background:linear-gradient(135deg,var(--color) 0%,#0f4534 100%);color:#fff}
+.menu-banner-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.menu-banner .logo-ico{background:rgba(255,255,255,.18);box-shadow:none}
+.menu-banner .logo-marca,.menu-banner .logo-sub{color:#fff}
+.menu-ver{text-align:right;font-size:12px;opacity:.85;margin-top:6px}
+#cerrarMenu{width:34px;height:34px;padding:0;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;border-radius:8px;flex-shrink:0}
+.menu-cuenta{padding:12px 16px;background:var(--fondo);border-bottom:1px solid var(--linea);display:flex;flex-direction:column;gap:10px}
+.cuenta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;padding:2px 0;text-align:left;width:100%;color:var(--texto)}
+.cuenta-row-txt{min-width:0;flex:1}
+.cuenta-lbl{display:block;font-size:12px;color:var(--suave)}
+.cuenta-val{display:block;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.cuenta-val.pro{color:var(--color)}
+.cuenta-ico{width:22px;height:22px;stroke:var(--suave);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.menu-sec-titulo{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--suave);padding:10px 14px 4px}
+.menu-lista{flex:1;overflow:auto;padding:8px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.menu-item{width:100%;text-align:left;padding:11px 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--texto);font-weight:500;display:flex;align-items:center;gap:10px}
 .menu-item:hover{background:var(--fondo)}
 .menu-item.principal{background:var(--color);color:#fff;border-color:var(--color)}
 .menu-item.peligro{color:#cf4436}
 .menu-sep{height:1px;background:var(--linea);margin:6px 4px}
-.menu-foot{padding:14px 16px;border-top:1px solid var(--linea);display:flex;flex-direction:column;gap:8px;background:var(--fondo)}
-.user-mail{font-size:13px;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-foot{padding:12px 16px;border-top:1px solid var(--linea);background:var(--fondo)}
+/* Tarjeta de suscripción */
+.sub-card{background:var(--caja);border:1px solid var(--linea);border-radius:12px;padding:14px;margin:10px 0}
+.sub-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--fondo);color:var(--suave);border:1px solid var(--linea)}
+.sub-badge.pro{background:var(--color);color:#fff;border-color:var(--color)}
+.sub-lista{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.sub-lista li{margin:4px 0}
 input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--linea);border-radius:8px;padding:11px;background:var(--caja)}
 input,select,textarea{width:100%}
 button{cursor:pointer}
@@ -149,7 +165,8 @@ dialog::backdrop{background:#0009}
 
 <div id="menuFondo" aria-hidden="true"></div>
 <aside id="menuLateral" aria-label="Menú principal">
-<div class="menu-head">
+<div class="menu-banner">
+<div class="menu-banner-top">
 <div class="logo">
 <div class="logo-ico" aria-hidden="true">
 <svg viewBox="0 0 24 24">
@@ -158,12 +175,39 @@ dialog::backdrop{background:#0009}
 </svg>
 </div>
 <div class="logo-texto">
-<span class="logo-marca">ROVI</span>
-<span class="logo-sub">Menú</span>
+<span class="logo-marca">ROVI BOOKS</span>
+<span class="logo-sub">Catalog</span>
 </div>
 </div>
 <button type="button" id="cerrarMenu" aria-label="Cerrar menú">&times;</button>
 </div>
+<div class="menu-ver">v1.0</div>
+</div>
+
+<div class="menu-cuenta">
+<button type="button" class="cuenta-row" id="abrirCuentaBtn">
+<div class="cuenta-row-txt">
+<span class="cuenta-lbl">Cuenta ROVI:</span>
+<span id="userMail" class="cuenta-val"></span>
+</div>
+<svg class="cuenta-ico" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+<circle cx="12" cy="7" r="4"/>
+</svg>
+</button>
+<button type="button" class="cuenta-row" id="abrirSuscripcionBtn">
+<div class="cuenta-row-txt">
+<span class="cuenta-lbl">Estado de suscripción:</span>
+<span id="subStatusMenu" class="cuenta-val">Plan Gratuito</span>
+</div>
+<svg class="cuenta-ico" viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="12" cy="12" r="3"/>
+<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+</svg>
+</button>
+</div>
+
+<div class="menu-sec-titulo">Colección</div>
 <nav class="menu-lista">
 <button type="button" id="nuevo" class="menu-item principal">+ Agregar libro</button>
 <button type="button" id="estanteBtn" class="menu-item">📷 Escanear estante</button>
@@ -176,8 +220,7 @@ dialog::backdrop{background:#0009}
 <button type="button" id="vaciarBtn" class="menu-item peligro">🗑️ Vaciar biblioteca</button>
 </nav>
 <div class="menu-foot">
-<span id="userMail" class="user-mail"></span>
-<button type="button" id="salir">Cerrar sesión</button>
+<button type="button" id="salir" style="width:100%">Cerrar sesión</button>
 </div>
 </aside>
 
@@ -247,6 +290,36 @@ dialog::backdrop{background:#0009}
 <div id="total"></div>
 <div id="lista"></div>
 </main>
+
+<dialog id="ventanaSuscripcion">
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverSuscripcion">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Mis libros
+</button>
+</div>
+<h2 style="margin-top:0">Cuenta y Suscripción</h2>
+<div class="sub-card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<b id="subCorreoModal"></b>
+<span id="subBadgeModal" class="sub-badge">Plan Gratuito</span>
+</div>
+<p id="subDetalleModal" class="nota-api" style="margin:8px 0 0"></p>
+</div>
+<div class="sub-card">
+<b>ROVI Books Pro</b>
+<ul class="sub-lista">
+<li>Libros ilimitados en la nube (Plan Gratuito: hasta 50 libros).</li>
+<li>Escáner de estantes con IA y recomendaciones personalizadas.</li>
+<li>Importación masiva desde CLZ Books (CSV) y descarga automática de carátulas.</li>
+<li>Sincronización multiplataforma (Web y Android).</li>
+</ul>
+</div>
+<div class="fila">
+<button type="button" id="btnSuscribirPro" class="principal">Suscribirme a Pro</button>
+<button type="button" id="btnRefrescarSub">Verificar estado</button>
+</div>
+</dialog>
 
 <dialog id="ventana">
 <form id="formLibro">
@@ -405,6 +478,8 @@ Mis libros
 <script>
 const SUPABASE_URL = "https://awpkekvynaaizaiwerpq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1L163boNZjc47d-W7OQuoA_el-N6q8d";
+const LIMITE_GRATIS = 50; // Máximo de libros en plan gratuito (Pro es ilimitado)
+const URL_PAGO_PRO = ""; // Pega aquí tu enlace de Stripe / Lemon Squeezy cuando lo tengas listo
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
@@ -415,6 +490,7 @@ let usuario, libros = [], actual = null, caratula = null, archivo = null, camara
 let buscandoCaratulas = false, cancelarBusqueda = false;
 let archivoEstante = null, detectadosEstante = [];
 let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "auto";
+let suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
 
 const revisar = r => { if (r.error) throw r.error; return r.data; };
 const intentar = fn => async e => {
@@ -422,6 +498,86 @@ e?.preventDefault();
 try { await fn(e); } catch (err) { alert("Error: " + (err.message || err)); }
 };
 const normalizar = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+// --- Suscripción ---
+function esPro() {
+if (suscripcion?.estado !== "activa") return false;
+if (suscripcion.vence_el && new Date(suscripcion.vence_el) < new Date()) return false;
+return true;
+}
+
+function pintarSuscripcion() {
+const activa = esPro();
+const elMenu = $("subStatusMenu");
+elMenu.textContent = activa ? "Suscrito" : "Plan Gratuito";
+elMenu.classList.toggle("pro", activa);
+
+$("subCorreoModal").textContent = usuario?.email || "";
+const badge = $("subBadgeModal");
+badge.textContent = activa ? "Suscrito (Pro)" : "Plan Gratuito";
+badge.classList.toggle("pro", activa);
+
+if (activa) {
+const vence = suscripcion.vence_el ? ` · Vence el ${new Date(suscripcion.vence_el).toLocaleDateString("es")}` : " · Acceso ilimitado";
+$("subDetalleModal").textContent = `Tu suscripción Pro está activa${vence}.`;
+$("btnSuscribirPro").hidden = true;
+} else {
+$("subDetalleModal").textContent = `Tienes ${libros.length} de ${LIMITE_GRATIS} libros disponibles en el Plan Gratuito.`;
+$("btnSuscribirPro").hidden = false;
+}
+}
+
+async function cargarSuscripcion() {
+try {
+const { data, error } = await db.from("suscripciones").select("*").eq("user_id", usuario.id).maybeSingle();
+if (!error && data) suscripcion = data;
+else suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
+} catch {
+suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
+}
+pintarSuscripcion();
+}
+
+function verificarLimite(cantidadAgregar = 1) {
+if (esPro()) return true;
+if (libros.length + cantidadAgregar > LIMITE_GRATIS) {
+if (confirm(`Alcanzaste el límite de ${LIMITE_GRATIS} libros del Plan Gratuito.\n¿Quieres ver las opciones de suscripción Pro para tener libros ilimitados?`)) {
+abrirModalSuscripcion();
+}
+return false;
+}
+return true;
+}
+
+function abrirModalSuscripcion() {
+cerrarMenu();
+pintarSuscripcion();
+$("ventanaSuscripcion").showModal();
+}
+
+$("abrirCuentaBtn").onclick = $("abrirSuscripcionBtn").onclick = abrirModalSuscripcion;
+$("volverSuscripcion").onclick = () => $("ventanaSuscripcion").close();
+$("btnRefrescarSub").onclick = intentar(async () => {
+const btn = $("btnRefrescarSub");
+btn.disabled = true;
+btn.textContent = "Verificando...";
+try {
+await cargarSuscripcion();
+alert(esPro() ? "¡Tu suscripción Pro está activa!" : "Tu cuenta sigue en Plan Gratuito.");
+} finally {
+btn.disabled = false;
+btn.textContent = "Verificar estado";
+}
+});
+$("btnSuscribirPro").onclick = () => {
+if (URL_PAGO_PRO) {
+const sep = URL_PAGO_PRO.includes("?") ? "&" : "?";
+window.open(`${URL_PAGO_PRO}${sep}email=${encodeURIComponent(usuario?.email || "")}`, "_blank");
+} else {
+alert("Próximamente: aquí se abrirá la pasarela de pago de ROVI Books Pro.");
+}
+};
+// --- Fin suscripción ---
 
 // --- Menú lateral ---
 function abrirMenu() {
@@ -508,7 +664,10 @@ $("acceso").hidden = !!usuario;
 $("app").hidden = $("menuBtn").hidden = !usuario;
 $("userMail").textContent = usuario?.email || "";
 if (!usuario) cerrarMenu();
-if (usuario) await cargar();
+if (usuario) {
+await cargarSuscripcion();
+await cargar();
+}
 }
 
 async function cargar() {
@@ -521,6 +680,7 @@ if (parte.length < 1000) break;
 }
 libros = todos;
 pintar();
+pintarSuscripcion();
 }
 
 function crear(tag, texto, clase) {
@@ -574,6 +734,7 @@ setTimeout(() => $("buscarOnlineInput").focus(), 40);
 }
 
 function abrir(libro) {
+if (!libro && !verificarLimite(1)) return;
 actual = libro;
 archivo = null;
 caratula = libro?.caratula || null;
@@ -714,6 +875,7 @@ const acc = crear("div", "", "res-acciones");
 const btnAdd = crear("button", "+ Quiero leer", "principal");
 btnAdd.type = "button";
 btnAdd.onclick = intentar(async () => {
+if (!verificarLimite(1)) return;
 btnAdd.disabled = true;
 btnAdd.textContent = "Guardando...";
 try {
@@ -1118,6 +1280,7 @@ const acc = crear("div", "", "res-acciones");
 const btnAdd = crear("button", "+ Agregar", "principal");
 btnAdd.type = "button";
 btnAdd.onclick = intentar(async () => {
+if (!verificarLimite(1)) return;
 btnAdd.disabled = true;
 btnAdd.textContent = "Guardando...";
 try {
@@ -1414,6 +1577,7 @@ ubicacion,
 estado: "Por leer"
 }));
 if (!elegidos.length) return;
+if (!verificarLimite(elegidos.length)) return;
 
 const btn = $("guardarEstante");
 btn.disabled = true;
@@ -1576,6 +1740,7 @@ Papa.parse(file, { header: true, skipEmptyLines: true, complete: resolve, error:
 
 const registros = parsed.data.map(convertirFilaCLZ).filter(Boolean);
 if (!registros.length) throw new Error("No encontré libros válidos. Revisa que el CSV tenga una columna 'Title' o 'Título'.");
+if (!verificarLimite(registros.length)) return;
 
 if (!confirm(`Se encontraron ${registros.length} libros en el CSV.\n¿Quieres importarlos a tu biblioteca?`)) return;
 
