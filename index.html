@@ -56,6 +56,20 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sub-badge.pro{background:var(--color);color:#fff;border-color:var(--color)}
 .sub-lista{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
 .sub-lista li{margin:4px 0}
+/* Administrador de metadatos */
+.meta-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:10px 0}
+.meta-stat{background:var(--caja);border:1px solid var(--linea);border-radius:10px;padding:10px;text-align:center}
+.meta-stat b{display:block;font-size:18px;color:var(--color)}
+.meta-stat span{font-size:11px;color:var(--suave)}
+.meta-checks{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+.meta-chk{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--caja);font-size:13px;color:var(--texto);cursor:pointer}
+.meta-chk input{width:auto;margin:0}
+#listaCambiosMeta{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.meta-cambio{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--caja);font-size:13px;line-height:1.35}
+.meta-cambio input{width:18px;height:18px;margin-top:2px;flex-shrink:0}
+.meta-cambio-txt{flex:1;min-width:0}
+.meta-cambio-diff{font-size:12px;color:var(--suave);margin-top:2px}
+.meta-cambio-diff b{color:var(--color)}
 input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--linea);border-radius:8px;padding:11px;background:var(--caja)}
 input,select,textarea{width:100%}
 button{cursor:pointer}
@@ -253,6 +267,7 @@ img.det-tapa{padding:0}
 <div class="menu-sep"></div>
 <button type="button" id="importarBtn" class="menu-item">📥 Importar CSV (CLZ)</button>
 <button type="button" id="buscarCaratulasBtn" class="menu-item">🖼️ Buscar carátulas</button>
+<button type="button" id="metadatosBtn" class="menu-item">🛠️ Metadatos</button>
 <div class="menu-sep"></div>
 <button type="button" id="deshacerBtn" class="menu-item peligro" hidden>↩️ Deshacer importación</button>
 <button type="button" id="vaciarBtn" class="menu-item peligro">🗑️ Vaciar biblioteca</button>
@@ -414,6 +429,70 @@ Mis libros
 <div id="estadoDescubrir" class="nota-api"></div>
 <div id="resultadosDescubrir" class="desc-grid"></div>
 </main>
+
+<!-- Administrador de Metadatos -->
+<dialog id="ventanaMetadatos">
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverMetadatos">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Mis libros
+</button>
+</div>
+<h2 style="margin-top:0">🛠️ Administrador de metadatos</h2>
+<div id="metaStats" class="meta-stats"></div>
+
+<div class="modo-bar">
+<div class="modo-tabs">
+<button type="button" id="tabMetaCompletar" class="activo">Completar faltantes</button>
+<button type="button" id="tabMetaCorregir">Corregir y limpiar</button>
+</div>
+</div>
+
+<div id="panelMetaCompletar">
+<div class="nota-api">Busca automáticamente en Google Books y Open Library para rellenar solo los campos vacíos que selecciones:</div>
+<div class="meta-checks">
+<label class="meta-chk"><input type="checkbox" id="chkMetaEditorial" checked> Editorial</label>
+<label class="meta-chk"><input type="checkbox" id="chkMetaAnio" checked> Año</label>
+<label class="meta-chk"><input type="checkbox" id="chkMetaGenero" checked> Género</label>
+<label class="meta-chk"><input type="checkbox" id="chkMetaIsbn" checked> ISBN</label>
+<label class="meta-chk"><input type="checkbox" id="chkMetaCaratula"> Carátula</label>
+</div>
+<div class="fila">
+<button type="button" id="btnCompletarLote" class="principal">Completar datos faltantes</button>
+</div>
+<div id="estadoMetaLote" class="nota-api"></div>
+</div>
+
+<div id="panelMetaCorregir" hidden>
+<div class="sub-card" style="margin-top:4px">
+<b>1. Limpieza automática (con vista previa)</b>
+<div class="nota-api">Detecta autores "Apellido, Nombre", textos en MAYÚSCULAS o con espacios sobrantes, y géneros en inglés para pasarlos a español.</div>
+<button type="button" id="btnAnalizarLimpieza" class="principal" style="width:100%">Analizar biblioteca</button>
+<div id="estadoLimpieza" class="nota-api"></div>
+<div id="listaCambiosMeta"></div>
+<button type="button" id="btnAplicarLimpieza" class="principal" style="width:100%" hidden>Aplicar correcciones seleccionadas</button>
+</div>
+
+<div class="sub-card">
+<b>2. Unificar valor en toda la biblioteca</b>
+<div class="nota-api">Útil cuando un mismo autor, editorial o género aparece escrito de dos formas distintas.</div>
+<label>Campo
+<select id="unificarCampo">
+<option value="editorial">Editorial</option>
+<option value="autor">Autor</option>
+<option value="genero">Género</option>
+</select>
+</label>
+<label>Valor actual a reemplazar
+<select id="unificarOrigen"></select>
+</label>
+<label>Nuevo valor unificado
+<input id="unificarDestino" placeholder="Escribe el nombre correcto">
+</label>
+<button type="button" id="btnUnificarValor" class="principal" style="width:100%;margin-top:6px">Unificar en todos los libros</button>
+</div>
+</div>
+</dialog>
 
 <!-- Ficha de detalle de libro en Descubrir -->
 <dialog id="ventanaDetalleDescubrir">
@@ -594,6 +673,7 @@ const campos = ["isbn","titulo","autor","editorial","anio","genero","ubicacion",
 const ordenesValidos = ["titulo-asc","titulo-desc","autor-asc","autor-desc","ubicacion-asc","fecha_lectura-desc","fecha_lectura-asc"];
 let usuario, libros = [], actual = null, caratula = null, archivo = null, camara = null, ultimoLoteIds = [];
 let buscandoCaratulas = false, cancelarBusqueda = false;
+let completandoMeta = false, cancelarMeta = false, cambiosMetaPendientes = [];
 let archivoEstante = null, detectadosEstante = [];
 let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "vendidos", catActiva = "fiction", idiomaDescubrir = "mix";
 let suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
@@ -621,6 +701,338 @@ const q = isbn || [libro?.titulo, libro?.autor].filter(Boolean).join(" ").trim()
 if (!q) return;
 window.open(`https://www.goodreads.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener");
 }
+
+// --- Administrador de Metadatos ---
+const mapaGenerosES = {
+"fiction": "Ficción",
+"nonfiction": "No ficción",
+"non-fiction": "No ficción",
+"history": "Historia",
+"biography": "Biografía",
+"biography & autobiography": "Biografía",
+"science fiction": "Ciencia ficción",
+"fantasy": "Fantasía",
+"thriller": "Misterio y Thriller",
+"mystery": "Misterio y Thriller",
+"business": "Negocios",
+"business & economics": "Negocios y Economía",
+"self-help": "Desarrollo personal",
+"psychology": "Psicología",
+"juvenile fiction": "Juvenil",
+"young adult fiction": "Juvenil",
+"young adult": "Juvenil",
+"poetry": "Poesía",
+"philosophy": "Filosofía",
+"science": "Ciencia",
+"cooking": "Cocina",
+"art": "Arte",
+"music": "Música",
+"travel": "Viajes",
+"comics & graphic novels": "Cómics y Novela gráfica"
+};
+
+function pintarStatsMetadatos() {
+const sinEd = libros.filter(l => !l.editorial).length;
+const sinAnio = libros.filter(l => !l.anio).length;
+const sinGen = libros.filter(l => !l.genero).length;
+const sinIsbn = libros.filter(l => !l.isbn).length;
+const sinTapa = libros.filter(l => !l.caratula).length;
+const datos = [
+{ n: sinEd, t: "Sin editorial" },
+{ n: sinAnio, t: "Sin año" },
+{ n: sinGen, t: "Sin género" },
+{ n: sinIsbn, t: "Sin ISBN" },
+{ n: sinTapa, t: "Sin carátula" }
+];
+$("metaStats").replaceChildren(...datos.map(d => {
+const box = crear("div", "", "meta-stat");
+box.append(crear("b", String(d.n)), crear("span", d.t));
+return box;
+}));
+}
+
+function cargarOpcionesUnificar() {
+const campo = $("unificarCampo").value;
+const conteo = new Map();
+libros.forEach(l => {
+const val = String(l[campo] || "").trim();
+if (!val) return;
+conteo.set(val, (conteo.get(val) || 0) + 1);
+});
+const ordenados = [...conteo.entries()].sort((a, b) => compararTexto(a[0], b[0]));
+const sel = $("unificarOrigen");
+sel.replaceChildren(...ordenados.map(([val, n]) => {
+const opt = document.createElement("option");
+opt.value = val;
+opt.textContent = `${val} (${n})`;
+return opt;
+}));
+$("unificarDestino").value = ordenados[0]?.[0] || "";
+}
+
+function cambiarTabMeta(tab) {
+const esCorregir = tab === "corregir";
+$("tabMetaCompletar").classList.toggle("activo", !esCorregir);
+$("tabMetaCorregir").classList.toggle("activo", esCorregir);
+$("panelMetaCompletar").hidden = esCorregir;
+$("panelMetaCorregir").hidden = !esCorregir;
+if (esCorregir) cargarOpcionesUnificar();
+}
+
+$("metadatosBtn").onclick = () => {
+cerrarMenu();
+pintarStatsMetadatos();
+cambiarTabMeta("completar");
+$("estadoMetaLote").textContent = "";
+$("estadoLimpieza").textContent = "";
+$("listaCambiosMeta").replaceChildren();
+$("btnAplicarLimpieza").hidden = true;
+$("ventanaMetadatos").showModal();
+};
+
+$("volverMetadatos").onclick = () => {
+if (completandoMeta) cancelarMeta = true;
+$("ventanaMetadatos").close();
+};
+$("tabMetaCompletar").onclick = () => cambiarTabMeta("completar");
+$("tabMetaCorregir").onclick = () => cambiarTabMeta("corregir");
+$("unificarCampo").onchange = cargarOpcionesUnificar;
+$("unificarOrigen").onchange = () => { $("unificarDestino").value = $("unificarOrigen").value; };
+
+async function buscarMetadatosLibro(libro) {
+const res = { editorial: null, anio: null, genero: null, isbn: null, caratula: null };
+const isbnLimpio = String(libro.isbn || "").replace(/[^0-9Xx]/g, "");
+const qGoogle = isbnLimpio
+? "isbn:" + isbnLimpio
+: (libro.autor ? `intitle:${libro.titulo} inauthor:${libro.autor.split(",")[0]}` : `intitle:${libro.titulo}`);
+
+try {
+const rG = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=3&q=" + encodeURIComponent(qGoogle));
+if (rG.ok) {
+const items = (await rG.json()).items || [];
+for (const it of items) {
+const v = it.volumeInfo || {};
+if (!res.editorial && v.publisher) res.editorial = v.publisher;
+if (!res.anio && v.publishedDate) res.anio = extraerAnio(v.publishedDate);
+if (!res.genero && v.categories?.[0]) {
+const g = v.categories[0];
+res.genero = mapaGenerosES[normalizar(g)] || g;
+}
+if (!res.isbn && v.industryIdentifiers) {
+const ids = v.industryIdentifiers;
+res.isbn = (ids.find(x => x.type === "ISBN_13") || ids.find(x => x.type === "ISBN_10"))?.identifier || null;
+}
+if (!res.caratula && (v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail)) {
+res.caratula = (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail).replace(/^http:\/\//i, "https://");
+}
+if (res.editorial && res.anio && res.genero && res.isbn && res.caratula) break;
+}
+}
+} catch {}
+
+if (!res.editorial || !res.anio || !res.genero || !res.isbn || !res.caratula) {
+try {
+const params = isbnLimpio
+? { q: "isbn:" + isbnLimpio }
+: { title: libro.titulo, ...(libro.autor ? { author: libro.autor.split(",")[0] } : {}) };
+const rOL = await fetch("https://openlibrary.org/search.json?" + new URLSearchParams({
+...params, limit: 1, fields: "publisher,first_publish_year,isbn,cover_i,subject"
+}));
+if (rOL.ok) {
+const d = (await rOL.json()).docs?.[0];
+if (d) {
+if (!res.editorial && d.publisher?.[0]) res.editorial = d.publisher[0];
+if (!res.anio && d.first_publish_year) res.anio = d.first_publish_year;
+if (!res.genero && d.subject?.[0]) {
+const g = d.subject[0];
+res.genero = mapaGenerosES[normalizar(g)] || g;
+}
+if (!res.isbn && d.isbn?.length) {
+res.isbn = d.isbn.find(x => /^97[89]\d{10}$/.test(x)) || d.isbn[0];
+}
+if (!res.caratula && d.cover_i > 0) res.caratula = `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`;
+}
+}
+} catch {}
+}
+return res;
+}
+
+$("btnCompletarLote").onclick = intentar(async () => {
+if (completandoMeta) {
+cancelarMeta = true;
+$("btnCompletarLote").textContent = "Deteniendo...";
+return;
+}
+const pedir = {
+editorial: $("chkMetaEditorial").checked,
+anio: $("chkMetaAnio").checked,
+genero: $("chkMetaGenero").checked,
+isbn: $("chkMetaIsbn").checked,
+caratula: $("chkMetaCaratula").checked
+};
+const activos = Object.keys(pedir).filter(k => pedir[k]);
+if (!activos.length) return alert("Marca al menos un campo para completar.");
+
+const pendientes = libros.filter(l => activos.some(k => !l[k]));
+if (!pendientes.length) return alert("¡No hay libros con esos campos vacíos!");
+if (!confirm(`Se buscarán datos faltantes para ${pendientes.length} libros.\nSolo se rellenarán campos vacíos y puedes detenerlo cuando quieras.\n¿Empezar?`)) return;
+
+completandoMeta = true;
+cancelarMeta = false;
+const btn = $("btnCompletarLote");
+let actualizados = 0;
+
+try {
+for (let i = 0; i < pendientes.length; i++) {
+if (cancelarMeta) break;
+const libro = pendientes[i];
+btn.textContent = `Procesando ${i + 1}/${pendientes.length} (Detener)`;
+$("estadoMetaLote").textContent = `Consultando: ${libro.titulo}...`;
+const hallado = await buscarMetadatosLibro(libro);
+const patch = {};
+for (const k of activos) {
+if (!libro[k] && hallado[k]) patch[k] = hallado[k];
+}
+if (Object.keys(patch).length) {
+revisar(await db.from("libros").update(patch).eq("id", libro.id));
+Object.assign(libro, patch);
+actualizados++;
+pintar();
+pintarStatsMetadatos();
+}
+await new Promise(r => setTimeout(r, 300));
+}
+$("estadoMetaLote").textContent = cancelarMeta
+? `Proceso detenido. Se completaron datos en ${actualizados} libros.`
+: `¡Listo! Se completaron datos en ${actualizados} de ${pendientes.length} libros.`;
+} finally {
+completandoMeta = false;
+cancelarMeta = false;
+btn.textContent = "Completar datos faltantes";
+}
+});
+
+function aTituloLimpio(str) {
+const limpio = String(str || "").replace(/\s+/g, " ").trim();
+if (limpio.length >= 4 && limpio === limpio.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(limpio)) {
+return limpio.toLowerCase().replace(/(^|[\s¿¡(\-"'])([a-záéíóúñ])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+}
+return limpio;
+}
+
+function limpiarAutor(str) {
+let s = String(str || "").replace(/\s+/g, " ").trim();
+if (/^[^,;]+,\s*[^,;]+$/.test(s)) {
+const [ap, nom] = s.split(",").map(x => x.trim());
+if (ap && nom) s = `${nom} ${ap}`;
+}
+return aTituloLimpio(s);
+}
+
+$("btnAnalizarLimpieza").onclick = () => {
+cambiosMetaPendientes = [];
+for (const l of libros) {
+const patch = {};
+const diffs = [];
+
+if (l.titulo) {
+const nt = aTituloLimpio(l.titulo);
+if (nt !== l.titulo) { patch.titulo = nt; diffs.push(`Título: "${l.titulo}" → "${nt}"`); }
+}
+if (l.autor) {
+const na = limpiarAutor(l.autor);
+if (na !== l.autor) { patch.autor = na; diffs.push(`Autor: "${l.autor}" → "${na}"`); }
+}
+if (l.editorial) {
+const ne = aTituloLimpio(l.editorial);
+if (ne !== l.editorial) { patch.editorial = ne; diffs.push(`Editorial: "${l.editorial}" → "${ne}"`); }
+}
+if (l.genero) {
+const limpioG = String(l.genero).replace(/\s+/g, " ").trim();
+const ng = mapaGenerosES[normalizar(limpioG)] || aTituloLimpio(limpioG);
+if (ng !== l.genero) { patch.genero = ng; diffs.push(`Género: "${l.genero}" → "${ng}"`); }
+}
+
+if (diffs.length) cambiosMetaPendientes.push({ libro: l, patch, diffs });
+}
+
+if (!cambiosMetaPendientes.length) {
+$("estadoLimpieza").textContent = "¡Tu biblioteca ya está limpia! No encontré correcciones automáticas pendientes.";
+$("listaCambiosMeta").replaceChildren();
+$("btnAplicarLimpieza").hidden = true;
+return;
+}
+
+$("estadoLimpieza").textContent = `Encontré ${cambiosMetaPendientes.length} libros con mejoras sugeridas. Desmarca los que no quieras cambiar:`;
+$("listaCambiosMeta").replaceChildren(...cambiosMetaPendientes.map(item => {
+const row = crear("div", "", "meta-cambio");
+const chk = document.createElement("input");
+chk.type = "checkbox";
+chk.checked = true;
+item._chk = chk;
+const wrap = crear("div", "", "meta-cambio-txt");
+wrap.append(crear("b", item.libro.titulo));
+item.diffs.forEach(d => {
+const df = crear("div", d, "meta-cambio-diff");
+wrap.append(df);
+});
+row.append(chk, wrap);
+return row;
+}));
+$("btnAplicarLimpieza").hidden = false;
+};
+
+$("btnAplicarLimpieza").onclick = intentar(async () => {
+const elegidos = cambiosMetaPendientes.filter(x => x._chk?.checked);
+if (!elegidos.length) return alert("Selecciona al menos una corrección.");
+const btn = $("btnAplicarLimpieza");
+btn.disabled = true;
+try {
+for (let i = 0; i < elegidos.length; i++) {
+btn.textContent = `Aplicando ${i + 1}/${elegidos.length}...`;
+const it = elegidos[i];
+revisar(await db.from("libros").update(it.patch).eq("id", it.libro.id));
+Object.assign(it.libro, it.patch);
+}
+pintar();
+pintarStatsMetadatos();
+cargarOpcionesUnificar();
+$("listaCambiosMeta").replaceChildren();
+btn.hidden = true;
+$("estadoLimpieza").textContent = `¡Listo! Se aplicaron correcciones en ${elegidos.length} libros.`;
+} finally {
+btn.disabled = false;
+btn.textContent = "Aplicar correcciones seleccionadas";
+}
+});
+
+$("btnUnificarValor").onclick = intentar(async () => {
+const campo = $("unificarCampo").value;
+const origen = $("unificarOrigen").value;
+const destino = $("unificarDestino").value.trim();
+if (!origen || !destino) return alert("Selecciona el valor actual y escribe el nuevo valor.");
+if (origen === destino) return alert("El nuevo valor es igual al actual.");
+const afectados = libros.filter(l => String(l[campo] || "").trim() === origen);
+if (!afectados.length) return;
+if (!confirm(`¿Cambiar ${campo} "${origen}" por "${destino}" en ${afectados.length} libros?`)) return;
+
+const btn = $("btnUnificarValor");
+btn.disabled = true;
+btn.textContent = "Unificando...";
+try {
+const ids = afectados.map(l => l.id);
+revisar(await db.from("libros").update({ [campo]: destino }).in("id", ids));
+afectados.forEach(l => l[campo] = destino);
+pintar();
+cargarOpcionesUnificar();
+alert(`¡Listo! Se actualizó ${campo} en ${afectados.length} libros.`);
+} finally {
+btn.disabled = false;
+btn.textContent = "Unificar en todos los libros";
+}
+});
+// --- Fin Administrador de Metadatos ---
 
 // --- Suscripción ---
 function esPro() {
@@ -1139,7 +1551,6 @@ const prefiereES = item.idioma?.startsWith("es") || idiomaDescubrir === "es";
 const langQ = prefiereES ? "&langRestrict=es" : (idiomaDescubrir === "en" ? "&langRestrict=en" : "");
 
 try {
-// 1. Búsqueda ampliada en Google Books (hasta 5 ediciones para encontrar la que tenga sinopsis y páginas)
 if (!item.descripcion || !item.paginas || !item.editorial || !item.isbn) {
 try {
 const q = item.autor
@@ -1165,13 +1576,11 @@ if (item.descripcion && item.paginas) break;
 } catch {}
 }
 
-// 2. Respaldo con Wikipedia (en español o inglés según corresponda)
 if (!item.descripcion) {
 const wikiDesc = await buscarSinopsisWikipedia(item.titulo, item.autor, prefiereES ? "es" : "en");
 if (wikiDesc) item.descripcion = wikiDesc;
 }
 
-// 3. Si sigue sin sinopsis y NO está restringido a español, intentar Open Library
 if (item.workKey && !item.descripcion && !prefiereES) {
 try {
 const rW = await fetch(`https://openlibrary.org${item.workKey}.json`);
