@@ -47,7 +47,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 /* Pantalla Agregar libros */
 .agregar-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
 @media(min-width:640px){.agregar-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
-.agregar-card{display:flex;align-items:center;gap:14px;padding:18px 16px;border:1px solid var(--linea);border-radius:14px;background:var(--caja);text-align:left;width:100%;color:var(--texto);transition:transform .14s ease,border-color .14s ease}
+.agregar-card{display:flex;align-items:center;gap:14px;padding:18px 16px;border:1px solid var(--linea);border-radius:14px;background:var(--caja);text-align:start;width:100%;color:var(--texto);transition:transform .14s ease,border-color .14s ease}
 .agregar-card:hover{border-color:var(--color);transform:translateY(-2px)}
 .agregar-ico{width:50px;height:50px;border-radius:12px;background:var(--fondo);border:1px solid var(--linea);display:grid;place-items:center;font-size:24px;flex-shrink:0}
 .agregar-txt{flex:1;min-width:0}
@@ -58,7 +58,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #barraProgreso button{padding:6px 12px;font-size:13px;width:auto;flex-shrink:0}
 /* Lista de Ajustes */
 .ajustes-lista{background:var(--caja);border:1px solid var(--linea);border-radius:12px;overflow:hidden;margin:10px 0}
-.ajuste-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--linea);background:transparent;width:100%;text-align:left;color:var(--texto)}
+.ajuste-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--linea);background:transparent;width:100%;text-align:start;color:var(--texto)}
 .ajuste-row:last-child{border-bottom:0}
 button.ajuste-row{border-left:0;border-right:0;border-top:0;border-radius:0}
 button.ajuste-row:hover{background:var(--fondo)}
@@ -104,10 +104,10 @@ button.ajuste-row:hover{background:var(--fondo)}
 .menu-banner-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .menu-banner .logo-ico{background:rgba(255,255,255,.18);box-shadow:none}
 .menu-banner .logo-marca,.menu-banner .logo-sub{color:#fff}
-.menu-ver{text-align:right;font-size:12px;opacity:.85;margin-top:6px}
+.menu-ver{text-align:end;font-size:12px;opacity:.85;margin-top:6px}
 #cerrarMenu{width:34px;height:34px;padding:0;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;border-radius:8px;flex-shrink:0}
 .menu-cuenta{padding:12px 16px;background:var(--fondo);border-bottom:1px solid var(--linea);display:flex;flex-direction:column;gap:10px}
-.cuenta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;padding:2px 0;text-align:left;width:100%;color:var(--texto)}
+.cuenta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;padding:2px 0;text-align:start;width:100%;color:var(--texto)}
 .cuenta-row-txt{min-width:0;flex:1}
 .cuenta-lbl{display:block;font-size:12px;color:var(--suave)}
 .cuenta-val{display:block;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
@@ -115,7 +115,7 @@ button.ajuste-row:hover{background:var(--fondo)}
 .cuenta-ico{width:22px;height:22px;stroke:var(--suave);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .menu-sec-titulo{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--suave);padding:10px 14px 4px}
 .menu-lista{flex:1;overflow:auto;padding:8px 12px 12px;display:flex;flex-direction:column;gap:4px}
-.menu-item{width:100%;text-align:left;padding:11px 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--texto);font-weight:500;display:flex;align-items:center;gap:10px}
+.menu-item{width:100%;text-align:start;padding:11px 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--texto);font-weight:500;display:flex;align-items:center;gap:10px}
 .menu-item:hover{background:var(--fondo)}
 .menu-item.principal{background:var(--color);color:#fff;border-color:var(--color)}
 .menu-item.peligro{color:#cf4436}
@@ -125,7 +125,7 @@ button.ajuste-row:hover{background:var(--fondo)}
 .sub-card{background:var(--caja);border:1px solid var(--linea);border-radius:12px;padding:14px;margin:10px 0}
 .sub-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--fondo);color:var(--suave);border:1px solid var(--linea)}
 .sub-badge.pro{background:var(--color);color:#fff;border-color:var(--color)}
-.sub-lista{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.sub-lista{margin:10px 0 0;padding-inline-start:18px;font-size:14px;line-height:1.5}
 .sub-lista li{margin:4px 0}
 /* Administrador de metadatos */
 .meta-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:10px 0}
@@ -170,7 +170,7 @@ label>*{margin-top:4px;color:var(--texto);font-size:16px}
 #lista.mosaico{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:4px}
 #lista.mosaico .tapa{border-radius:3px;padding:6px;font-size:11px}
 #lista.mosaico .libro b,#lista.mosaico .libro small{display:none}
-.libro{border:0;background:none;padding:0;text-align:left;width:100%;display:flex;flex-direction:column;align-items:stretch}
+.libro{border:0;background:none;padding:0;text-align:start;width:100%;display:flex;flex-direction:column;align-items:stretch}
 .tapa{aspect-ratio:2/3;width:100%;border-radius:6px;background:var(--color);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;overflow:hidden;overflow-wrap:anywhere}
 img.tapa{object-fit:cover;padding:0}
 .libro b{margin-top:6px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
@@ -195,8 +195,16 @@ dialog::backdrop{background:#0009}
 .btn-info{width:30px;height:30px;padding:0;border-radius:999px;font-weight:700;font-style:italic;font-family:Georgia,serif;font-size:16px;line-height:1;display:grid;place-items:center;flex-shrink:0;border:1.5px solid var(--color);color:var(--color);background:var(--caja)}
 .btn-info[aria-expanded="true"]{background:var(--color);color:#fff}
 .info-box{background:var(--caja);border:1px solid var(--linea);border-left:4px solid var(--color);border-radius:10px;padding:12px 14px;margin:0 0 16px;font-size:13px;line-height:1.45;color:var(--texto)}
-.info-box ul{margin:6px 0 0;padding-left:18px}
+.info-box ul{margin:6px 0 0;padding-inline-start:18px}
 .info-box li{margin:4px 0}
+/* Soporte RTL (Hebreo / Árabe) */
+[dir="rtl"] #menuLateral{left:auto;right:0;border-right:0;border-left:1px solid var(--linea);transform:translateX(105%);box-shadow:-4px 0 24px rgba(0,0,0,.22)}
+[dir="rtl"] #menuLateral.abierto{transform:translateX(0)}
+[dir="rtl"] .btn-volver svg,[dir="rtl"] .ajuste-chev{transform:scaleX(-1)}
+[dir="rtl"] .buscador svg{left:auto;right:12px}
+[dir="rtl"] .buscador input{padding-left:36px;padding-right:38px}
+[dir="rtl"] #limpiarBuscar{right:auto;left:6px}
+[dir="rtl"] .info-box,[dir="rtl"] .etiq-banner,[dir="rtl"] #barraProgreso{border-left:1px solid var(--linea);border-right:4px solid var(--color)}
 /* Página completa Descubrir (estilo Top + Categorías + Superventas) */
 .desc-sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 12px}
 .desc-sec-head h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em}
@@ -310,7 +318,7 @@ img.det-tapa{padding:0}
 <div class="menu-cuenta">
 <button type="button" class="cuenta-row" id="abrirCuentaBtn">
 <div class="cuenta-row-txt">
-<span class="cuenta-lbl">Cuenta ROVI:</span>
+<span class="cuenta-lbl" data-i18n="cuenta_rovi">Cuenta ROVI:</span>
 <span id="userMail" class="cuenta-val"></span>
 </div>
 <svg class="cuenta-ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -320,7 +328,7 @@ img.det-tapa{padding:0}
 </button>
 <button type="button" class="cuenta-row" id="abrirSuscripcionBtn">
 <div class="cuenta-row-txt">
-<span class="cuenta-lbl">Estado de suscripción:</span>
+<span class="cuenta-lbl" data-i18n="estado_sub">Estado de suscripción:</span>
 <span id="subStatusMenu" class="cuenta-val">Plan Gratuito</span>
 </div>
 <svg class="cuenta-ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -330,39 +338,39 @@ img.det-tapa{padding:0}
 </button>
 </div>
 
-<div class="menu-sec-titulo">Colección</div>
+<div class="menu-sec-titulo" data-i18n="coleccion">Colección</div>
 <nav class="menu-lista">
-<button type="button" id="nuevo" class="menu-item principal">+ Agregar libro</button>
-<button type="button" id="estanteBtn" class="menu-item">📷 Escanear estante</button>
-<button type="button" id="descubrirBtn" class="menu-item">✨ Descubrir</button>
+<button type="button" id="nuevo" class="menu-item principal" data-i18n="menu_agregar">+ Agregar libro</button>
+<button type="button" id="estanteBtn" class="menu-item" data-i18n="menu_escaner">📷 Escanear estante</button>
+<button type="button" id="descubrirBtn" class="menu-item" data-i18n="menu_descubrir">✨ Descubrir</button>
 <div class="menu-sep"></div>
-<button type="button" id="metadatosBtn" class="menu-item">🛠️ Metadatos</button>
-<button type="button" id="ajustesBtn" class="menu-item">⚙️ Ajustes</button>
-<button type="button" id="ayudaBtn" class="menu-item">❓ Ayuda</button>
+<button type="button" id="metadatosBtn" class="menu-item" data-i18n="menu_metadatos">🛠️ Metadatos</button>
+<button type="button" id="ajustesBtn" class="menu-item" data-i18n="menu_ajustes">⚙️ Ajustes</button>
+<button type="button" id="ayudaBtn" class="menu-item" data-i18n="menu_ayuda">❓ Ayuda</button>
 <div class="menu-sep"></div>
 <button type="button" id="deshacerBtn" class="menu-item peligro" hidden>↩️ Deshacer importación</button>
-<button type="button" id="vaciarBtn" class="menu-item peligro">🗑️ Vaciar biblioteca</button>
+<button type="button" id="vaciarBtn" class="menu-item peligro" data-i18n="menu_vaciar">🗑️ Vaciar biblioteca</button>
 </nav>
 <div class="menu-foot">
-<button type="button" id="salir" style="width:100%">Cerrar sesión</button>
+<button type="button" id="salir" style="width:100%" data-i18n="cerrar_sesion">Cerrar sesión</button>
 </div>
 </aside>
 
 <main id="acceso" hidden>
 <div class="auth-card">
 <div class="auth-tabs">
-<button type="button" id="tabEntrar" class="activo">Entrar</button>
-<button type="button" id="tabRegistro">Crear cuenta</button>
+<button type="button" id="tabEntrar" class="activo" data-i18n="entrar">Entrar</button>
+<button type="button" id="tabRegistro" data-i18n="crear_cuenta">Crear cuenta</button>
 </div>
 <form id="formAcceso">
-<label>Correo<input id="correo" type="email" autocomplete="email" required></label>
-<label>Contraseña<input id="clave" type="password" autocomplete="current-password" minlength="6" required></label>
-<label id="wrapClave2" hidden>Confirmar contraseña<input id="clave2" type="password" autocomplete="new-password" minlength="6"></label>
+<label><span data-i18n="correo">Correo</span><input id="correo" type="email" autocomplete="email" required></label>
+<label><span data-i18n="clave">Contraseña</span><input id="clave" type="password" autocomplete="current-password" minlength="6" required></label>
+<label id="wrapClave2" hidden><span data-i18n="confirmar_clave">Confirmar contraseña</span><input id="clave2" type="password" autocomplete="new-password" minlength="6"></label>
 <div id="authMsg" class="auth-msg" hidden></div>
-<button id="btnAuth" class="principal" style="width:100%;margin-top:8px">Entrar</button>
+<button id="btnAuth" class="principal" style="width:100%;margin-top:8px" data-i18n="entrar">Entrar</button>
 </form>
 <div style="text-align:center;margin-top:10px">
-<button type="button" id="olvideClave" class="enlace">¿Olvidaste tu contraseña?</button>
+<button type="button" id="olvideClave" class="enlace" data-i18n="olvide_clave">¿Olvidaste tu contraseña?</button>
 </div>
 </div>
 </main>
@@ -383,24 +391,24 @@ img.det-tapa{padding:0}
 
 <div id="barraProgreso" hidden>
 <span id="progresoTxt">Buscando carátulas...</span>
-<button type="button" id="detenerProgresoBtn" class="peligro">Detener</button>
+<button type="button" id="detenerProgresoBtn" class="peligro" data-i18n="detener">Detener</button>
 </div>
 
 <div class="app-tabs" role="tablist">
-<button type="button" class="app-tab activo" id="tabVistaLibros">Libros</button>
+<button type="button" class="app-tab activo" id="tabVistaLibros" data-i18n="tab_libros">Libros</button>
 <button type="button" class="app-tab" id="tabVistaEstantes">Estantes (0)</button>
 <button type="button" class="app-tab" id="tabVistaEtiquetas">Etiquetas (0)</button>
-<button type="button" class="app-tab" id="tabVistaDeseos">Lista de deseos</button>
+<button type="button" class="app-tab" id="tabVistaDeseos" data-i18n="tab_deseos">Lista de deseos</button>
 </div>
 
 <div id="seccionLibros">
 <div id="bannerEstanteActivo" class="etiq-banner" hidden>
 <span id="bannerEstanteTexto"></span>
-<button type="button" id="quitarFiltroEstante" style="padding:6px 10px;font-size:13px;width:auto">Ver todos</button>
+<button type="button" id="quitarFiltroEstante" style="padding:6px 10px;font-size:13px;width:auto" data-i18n="ver_todos">Ver todos</button>
 </div>
 <div id="bannerEtiquetaActiva" class="etiq-banner" hidden>
 <span id="bannerEtiquetaTexto"></span>
-<button type="button" id="quitarFiltroEtiqueta" style="padding:6px 10px;font-size:13px;width:auto">Ver todos</button>
+<button type="button" id="quitarFiltroEtiqueta" style="padding:6px 10px;font-size:13px;width:auto" data-i18n="ver_todos">Ver todos</button>
 </div>
 <div class="fila">
 <div class="buscador">
@@ -408,29 +416,31 @@ img.det-tapa{padding:0}
 <circle cx="11" cy="11" r="7"/>
 <path d="m21 21-4.35-4.35"/>
 </svg>
-<input id="buscar" type="search" placeholder="Buscar por título, autor, ISBN, estante, etiqueta..." aria-label="Buscar por título, autor, ISBN, estante o etiqueta">
+<input id="buscar" type="search" data-i18n-ph="ph_buscar" placeholder="Buscar por título, autor, ISBN, estante, etiqueta..." aria-label="Buscar">
 <button id="limpiarBuscar" type="button" aria-label="Limpiar búsqueda" hidden>&times;</button>
 </div>
 <select id="filtro" aria-label="Filtrar por estado">
-<option value="">Todos</option>
-<option>Por leer</option><option>Leyendo</option>
-<option>Leído</option><option>Prestado</option>
+<option value="" data-i18n="est_todos">Todos</option>
+<option value="Por leer" data-i18n="est_por_leer">Por leer</option>
+<option value="Leyendo" data-i18n="est_leyendo">Leyendo</option>
+<option value="Leído" data-i18n="est_leido">Leído</option>
+<option value="Prestado" data-i18n="est_prestado">Prestado</option>
 </select>
 <select id="ordenar" aria-label="Ordenar libros">
-<option value="titulo-asc">Orden: Título (A–Z)</option>
-<option value="titulo-desc">Orden: Título (Z–A)</option>
-<option value="autor-asc">Orden: Autor (A–Z)</option>
-<option value="autor-desc">Orden: Autor (Z–A)</option>
-<option value="ubicacion-asc">Orden: Estante / Ubicación</option>
-<option value="fecha_lectura-desc">Orden: Lectura (recientes)</option>
-<option value="fecha_lectura-asc">Orden: Lectura (antiguas)</option>
+<option value="titulo-asc" data-i18n="ord_tit_asc">Orden: Título (A–Z)</option>
+<option value="titulo-desc" data-i18n="ord_tit_desc">Orden: Título (Z–A)</option>
+<option value="autor-asc" data-i18n="ord_aut_asc">Orden: Autor (A–Z)</option>
+<option value="autor-desc" data-i18n="ord_aut_desc">Orden: Autor (Z–A)</option>
+<option value="ubicacion-asc" data-i18n="ord_ubic">Orden: Estante / Ubicación</option>
+<option value="fecha_lectura-desc" data-i18n="ord_fec_desc">Orden: Lectura (recientes)</option>
+<option value="fecha_lectura-asc" data-i18n="ord_fec_asc">Orden: Lectura (antiguas)</option>
 </select>
 <select id="vistaLista" aria-label="Diseño de vista">
-<option value="auto">Vista: Auto</option>
-<option value="cols-2">2 por fila</option>
-<option value="cols-3">3 por fila</option>
-<option value="cols-4">4 por fila</option>
-<option value="mosaico">Mosaico (solo tapas)</option>
+<option value="auto" data-i18n="vis_auto">Vista: Auto</option>
+<option value="cols-2" data-i18n="vis_2">2 por fila</option>
+<option value="cols-3" data-i18n="vis_3">3 por fila</option>
+<option value="cols-4" data-i18n="vis_4">4 por fila</option>
+<option value="mosaico" data-i18n="vis_mos">Mosaico (solo tapas)</option>
 </select>
 </div>
 <div id="total"></div>
@@ -445,9 +455,9 @@ img.det-tapa{padding:0}
 <circle cx="11" cy="11" r="7"/>
 <path d="m21 21-4.35-4.35"/>
 </svg>
-<input id="buscarEstante" type="search" placeholder="Buscar estante o ubicación..." aria-label="Buscar estante">
+<input id="buscarEstante" type="search" data-i18n-ph="ph_buscar_est" placeholder="Buscar estante o ubicación..." aria-label="Buscar estante">
 </div>
-<button type="button" id="nuevoEstanteBtn" class="principal" style="flex:0 0 auto">+ Nuevo estante</button>
+<button type="button" id="nuevoEstanteBtn" class="principal" style="flex:0 0 auto" data-i18n="nuevo_estante">+ Nuevo estante</button>
 </div>
 
 <div id="estantesVacio" class="etiq-vacio" hidden>
@@ -479,8 +489,8 @@ img.det-tapa{padding:0}
 <rect x="46" y="210" width="14" height="10" rx="3" fill="#9a7a56"/>
 <rect x="260" y="210" width="14" height="10" rx="3" fill="#9a7a56"/>
 </svg>
-<p>Organiza tus libros según el lugar físico donde los guardas: <b>Sala · Nivel 1</b>, <b>Estudio</b> o <b>Dormitorio</b>.</p>
-<p>Presiona <button type="button" id="crearEstanteLink" class="enlace">aquí</button> para crear tu primer estante y asignar libros.</p>
+<p data-i18n="est_vacio_1">Organiza tus libros según el lugar físico donde los guardas: Sala · Nivel 1, Estudio o Dormitorio.</p>
+<p><button type="button" id="crearEstanteLink" class="enlace" data-i18n="est_vacio_btn">Crear mi primer estante</button></p>
 </div>
 
 <div id="listaEstantes" class="etiq-grid"></div>
@@ -494,9 +504,9 @@ img.det-tapa{padding:0}
 <circle cx="11" cy="11" r="7"/>
 <path d="m21 21-4.35-4.35"/>
 </svg>
-<input id="buscarEtiqueta" type="search" placeholder="Buscar etiqueta..." aria-label="Buscar etiqueta">
+<input id="buscarEtiqueta" type="search" data-i18n-ph="ph_buscar_etiq" placeholder="Buscar etiqueta..." aria-label="Buscar etiqueta">
 </div>
-<button type="button" id="nuevaEtiquetaBtn" class="principal" style="flex:0 0 auto">+ Nueva etiqueta</button>
+<button type="button" id="nuevaEtiquetaBtn" class="principal" style="flex:0 0 auto" data-i18n="nueva_etiq">+ Nueva etiqueta</button>
 </div>
 
 <div id="etiquetasVacio" class="etiq-vacio" hidden>
@@ -542,8 +552,8 @@ img.det-tapa{padding:0}
 <text x="36" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2b26" font-family="system-ui,sans-serif">Favoritos</text>
 </g>
 </svg>
-<p>Agrupa libros de distintas estanterías con etiquetas personalizadas.</p>
-<p>Presiona <button type="button" id="crearEtiquetaLink" class="enlace">aquí</button> para crear una.</p>
+<p data-i18n="etiq_vacio_1">Agrupa libros de distintas estanterías con etiquetas personalizadas.</p>
+<p><button type="button" id="crearEtiquetaLink" class="enlace" data-i18n="etiq_vacio_btn">Crear mi primera etiqueta</button></p>
 </div>
 
 <div id="listaEtiquetas" class="etiq-grid"></div>
@@ -555,18 +565,18 @@ img.det-tapa{padding:0}
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverAgregar">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Mis libros
+<span data-i18n="mis_libros">Mis libros</span>
 </button>
 </div>
-<h2 style="margin:0 0 4px">Agregar libros</h2>
-<p class="nota-api" style="font-size:14px;margin-top:0">Elige cómo quieres añadir libros a tu biblioteca:</p>
+<h2 style="margin:0 0 4px" data-i18n="agg_titulo">Agregar libros</h2>
+<p class="nota-api" style="font-size:14px;margin-top:0" data-i18n="agg_sub">Elige cómo quieres añadir libros a tu biblioteca:</p>
 
 <div class="agregar-grid">
 <button type="button" class="agregar-card" id="optAgregarOnline">
 <div class="agregar-ico">🌐</div>
 <div class="agregar-txt">
-<b>Buscar en línea</b>
-<small>Busca por título, autor, editorial o año en Google Books y Open Library.</small>
+<b data-i18n="agg_online_t">Buscar en línea</b>
+<small data-i18n="agg_online_d">Busca por título, autor, editorial o año en Google Books y Open Library.</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
 </button>
@@ -574,8 +584,8 @@ Mis libros
 <button type="button" class="agregar-card" id="optAgregarIsbn">
 <div class="agregar-ico">🔍</div>
 <div class="agregar-txt">
-<b>Por ISBN / Código de barras</b>
-<small>Escanea el código de barras con la cámara o escribe el ISBN para completar los datos.</small>
+<b data-i18n="agg_isbn_t">Por ISBN / Código de barras</b>
+<small data-i18n="agg_isbn_d">Escanea el código de barras con la cámara o escribe el ISBN para completar los datos.</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
 </button>
@@ -583,8 +593,8 @@ Mis libros
 <button type="button" class="agregar-card" id="optAgregarEscaner">
 <div class="agregar-ico">📷</div>
 <div class="agregar-txt">
-<b>Escanear estante / títulos</b>
-<small>Toma una foto de tus libros o lomos para detectarlos automáticamente con IA.</small>
+<b data-i18n="agg_scan_t">Escanear estante / títulos</b>
+<small data-i18n="agg_scan_d">Toma una foto de tus libros o lomos para detectarlos automáticamente con IA.</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
 </button>
@@ -592,8 +602,8 @@ Mis libros
 <button type="button" class="agregar-card" id="optAgregarManual">
 <div class="agregar-ico">✍️</div>
 <div class="agregar-txt">
-<b>Agregar manualmente</b>
-<small>Escribe los datos del libro tú mismo y sube una foto de la carátula.</small>
+<b data-i18n="agg_man_t">Agregar manualmente</b>
+<small data-i18n="agg_man_d">Escribe los datos del libro tú mismo y sube una foto de la carátula.</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
 </button>
@@ -605,38 +615,38 @@ Mis libros
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverAyuda">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Mis libros
+<span data-i18n="mis_libros">Mis libros</span>
 </button>
 </div>
-<h2 style="margin-top:0">❓ Guía rápida de ROVI Books</h2>
+<h2 style="margin-top:0" data-i18n="ayuda_titulo">❓ Guía rápida de ROVI Books</h2>
 <div class="ayuda-lista">
 <div class="ayuda-item">
-<b>+ Agregar libro</b>
-<p>Abre las 4 formas de sumar libros: buscar en línea, escanear código de barras (ISBN), fotografiar un estante con IA o escribir los datos a mano.</p>
+<b data-i18n="menu_agregar">+ Agregar libro</b>
+<p data-i18n="ay_agregar">Abre las 4 formas de sumar libros: buscar en línea, escanear código de barras (ISBN), fotografiar un estante con IA o escribir los datos a mano.</p>
 </div>
 <div class="ayuda-item">
-<b>📷 Escanear estante</b>
-<p>Toma una foto de los lomos de tus libros para que Gemini detecte varios títulos y autores de una sola vez.</p>
+<b data-i18n="menu_escaner">📷 Escanear estante</b>
+<p data-i18n="ay_escaner">Toma una foto de los lomos de tus libros para que Gemini detecte varios títulos y autores de una sola vez.</p>
 </div>
 <div class="ayuda-item">
-<b>✨ Descubrir</b>
-<p>Explora superventas por categoría, recomendaciones personalizadas según tus lecturas y sugerencias con IA. Toca cualquier libro para ver su sinopsis, páginas, Goodreads o Amazon/Kindle.</p>
+<b data-i18n="menu_descubrir">✨ Descubrir</b>
+<p data-i18n="ay_descubrir">Explora superventas por categoría, recomendaciones personalizadas según tus lecturas y sugerencias con IA. Toca cualquier libro para ver su sinopsis, páginas, Goodreads o Amazon/Kindle.</p>
 </div>
 <div class="ayuda-item">
-<b>📚 Estantes y 🏷️ Etiquetas</b>
-<p>Organiza tus libros por su ubicación física en casa (Estantes) o agrúpalos por temas y colecciones (Etiquetas) desde las pestañas superiores.</p>
+<b data-i18n="ay_est_t">📚 Estantes y 🏷️ Etiquetas</b>
+<p data-i18n="ay_est_d">Organiza tus libros por su ubicación física en casa (Estantes) o agrúpalos por temas y colecciones (Etiquetas) desde las pestañas superiores.</p>
 </div>
 <div class="ayuda-item">
-<b>❤️ Lista de deseos</b>
-<p>Muestra rápidamente todos los libros marcados como "Por leer" o agregados desde Descubrir.</p>
+<b data-i18n="tab_deseos">❤️ Lista de deseos</b>
+<p data-i18n="ay_deseos">Muestra rápidamente todos los libros marcados como "Por leer" o agregados desde Descubrir.</p>
 </div>
 <div class="ayuda-item">
-<b>🛠️ Metadatos</b>
-<p>Completa en lote editorial, año, género o ISBN faltantes, limpia nombres de autores y unifica valores repetidos.</p>
+<b data-i18n="menu_metadatos">🛠️ Metadatos</b>
+<p data-i18n="ay_meta">Completa en lote editorial, año, género o ISBN faltantes, limpia nombres de autores y unifica valores repetidos.</p>
 </div>
 <div class="ayuda-item">
-<b>⚙️ Ajustes</b>
-<p>Personaliza el tema visual, el estilo de presentación, la tienda de Amazon, busca carátulas faltantes e importa o exporta tu biblioteca en CSV.</p>
+<b data-i18n="menu_ajustes">⚙️ Ajustes</b>
+<p data-i18n="ay_ajustes">Personaliza el idioma, tema visual, estilo de presentación, tienda de Amazon, busca carátulas faltantes e importa o exporta tu biblioteca en CSV.</p>
 </div>
 </div>
 </dialog>
@@ -646,7 +656,7 @@ Mis libros
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverUbicacion">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Estantes
+<span data-i18n="volver">Volver</span>
 </button>
 </div>
 <h2 id="tituloModalUbicacion" style="margin-top:0">Nuevo estante</h2>
@@ -658,8 +668,8 @@ Estantes
 </label>
 <div id="ubicLibrosLista"></div>
 <div class="fila">
-<button type="button" id="cancelarUbicacion">Cancelar</button>
-<button type="button" id="guardarUbicacionBtn" class="principal">Guardar estante</button>
+<button type="button" id="cancelarUbicacion" data-i18n="cancelar">Cancelar</button>
+<button type="button" id="guardarUbicacionBtn" class="principal" data-i18n="guardar">Guardar</button>
 </div>
 </dialog>
 
@@ -668,31 +678,44 @@ Estantes
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverAjustes">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Mis libros
+<span data-i18n="mis_libros">Mis libros</span>
 </button>
 </div>
-<h2 style="margin-top:0">Ajustes</h2>
+<h2 style="margin-top:0" data-i18n="ajustes_titulo">Ajustes</h2>
 
 <div class="ajustes-lista">
 <div class="ajuste-row">
 <div class="ajuste-lbl">
-<b>Tema</b>
-<small>Colores y modo de pantalla</small>
+<b data-i18n="aj_idioma_app">Idioma de la app</b>
+<small data-i18n="aj_idioma_app_d">Automático según tu teléfono</small>
+</div>
+<select id="ajusteIdiomaApp" class="ajuste-ctrl" aria-label="Idioma de la app">
+<option value="auto">Automático</option>
+<option value="es">Español</option>
+<option value="en">English</option>
+<option value="he">עברית (Hebreo)</option>
+</select>
+</div>
+
+<div class="ajuste-row">
+<div class="ajuste-lbl">
+<b data-i18n="aj_tema">Tema</b>
+<small data-i18n="aj_tema_d">Colores y modo de pantalla</small>
 </div>
 <select id="ajusteTema" class="ajuste-ctrl" aria-label="Tema">
 <option value="auto">Automático</option>
 <option value="light">Claro</option>
 <option value="dark">Oscuro</option>
 <option value="oled">Negro OLED</option>
-<option value="sepia">Sepia (lectura)</option>
+<option value="sepia">Sepia</option>
 <option value="ocean">Azul Noche</option>
 </select>
 </div>
 
 <div class="ajuste-row">
 <div class="ajuste-lbl">
-<b>Estilo de presentación</b>
-<small>Diseño de tarjetas y espaciado</small>
+<b data-i18n="aj_estilo">Estilo de presentación</b>
+<small data-i18n="aj_estilo_d">Diseño de tarjetas y espaciado</small>
 </div>
 <select id="ajusteEstilo" class="ajuste-ctrl" aria-label="Estilo de presentación">
 <option value="estandar">Estándar</option>
@@ -704,8 +727,8 @@ Mis libros
 
 <div class="ajuste-row">
 <div class="ajuste-lbl">
-<b>Tienda de Amazon</b>
-<small>Para enlaces de compra / Kindle</small>
+<b data-i18n="aj_amazon">Tienda de Amazon</b>
+<small data-i18n="aj_amazon_d">Para enlaces de compra / Kindle</small>
 </div>
 <select id="ajusteAmazon" class="ajuste-ctrl" aria-label="Tienda de Amazon">
 <option value="amazon.com">Amazon.com</option>
@@ -717,8 +740,8 @@ Mis libros
 
 <div class="ajuste-row">
 <div class="ajuste-lbl">
-<b>Idioma en Descubrir</b>
-<small>Idioma de recomendaciones y superventas</small>
+<b data-i18n="aj_idioma_desc">Idioma en Descubrir</b>
+<small data-i18n="aj_idioma_desc_d">Idioma de recomendaciones y superventas</small>
 </div>
 <select id="ajusteIdiomaDesc" class="ajuste-ctrl" aria-label="Idioma en Descubrir">
 <option value="mix">Español e Inglés</option>
@@ -729,7 +752,7 @@ Mis libros
 
 <button type="button" class="ajuste-row" id="buscarCaratulasBtn">
 <div class="ajuste-lbl">
-<b>Buscar carátulas</b>
+<b data-i18n="aj_caratulas">Buscar carátulas</b>
 <small id="ajusteCaratulasResumen">Descargar portadas faltantes en 4 fuentes</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -737,7 +760,7 @@ Mis libros
 
 <button type="button" class="ajuste-row" id="importarBtn">
 <div class="ajuste-lbl">
-<b>Importar biblioteca</b>
+<b data-i18n="aj_importar">Importar biblioteca</b>
 <small id="ajusteImportResumen">Desde CLZ Books u otro archivo compatible</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -745,7 +768,7 @@ Mis libros
 
 <button type="button" class="ajuste-row" id="exportarBtn">
 <div class="ajuste-lbl">
-<b>Exportar biblioteca (CSV)</b>
+<b data-i18n="aj_exportar">Exportar biblioteca (CSV)</b>
 <small id="ajusteExportResumen">Descargar copia de seguridad</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -753,7 +776,7 @@ Mis libros
 
 <button type="button" class="ajuste-row" id="ajusteSuscripcionBtn">
 <div class="ajuste-lbl">
-<b>Ajustes de suscripción</b>
+<b data-i18n="aj_sub">Ajustes de suscripción</b>
 <small id="ajusteSubResumen">Plan Gratuito</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -761,7 +784,7 @@ Mis libros
 
 <button type="button" class="ajuste-row" id="ajusteGeminiBtn">
 <div class="ajuste-lbl">
-<b>Clave API de Gemini (IA)</b>
+<b data-i18n="aj_gemini">Clave API de Gemini (IA)</b>
 <small id="ajusteGeminiResumen">No configurada</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -774,7 +797,7 @@ Mis libros
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverEtiqueta">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Etiquetas
+<span data-i18n="volver">Volver</span>
 </button>
 </div>
 <h2 id="tituloModalEtiqueta" style="margin-top:0">Nueva etiqueta</h2>
@@ -788,8 +811,8 @@ Etiquetas
 </label>
 <div id="etiqLibrosLista"></div>
 <div class="fila">
-<button type="button" id="cancelarEtiqueta">Cancelar</button>
-<button type="button" id="guardarEtiquetaBtn" class="principal">Guardar etiqueta</button>
+<button type="button" id="cancelarEtiqueta" data-i18n="cancelar">Cancelar</button>
+<button type="button" id="guardarEtiquetaBtn" class="principal" data-i18n="guardar">Guardar</button>
 </div>
 </dialog>
 
@@ -798,7 +821,7 @@ Etiquetas
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverDescubrir">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Mis libros
+<span data-i18n="mis_libros">Mis libros</span>
 </button>
 <div class="dialog-nav-acciones">
 <select id="idiomaDescubrir" class="sel-idioma" aria-label="Idioma de libros">
@@ -822,38 +845,38 @@ Mis libros
 </div>
 
 <div class="desc-sec-head" style="margin-top:4px">
-<h2>Top</h2>
+<h2 data-i18n="desc_top">Top</h2>
 </div>
 <div class="desc-strip">
 <button type="button" class="top-pill activo" id="topSuperventas">
 <div class="top-circ">
 <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
 </div>
-<span>Superventas</span>
+<span data-i18n="desc_vendidos">Superventas</span>
 </button>
 <button type="button" class="top-pill" id="topParaTi">
 <div class="top-circ">
 <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
 </div>
-<span>Para ti</span>
+<span data-i18n="desc_parati">Para ti</span>
 </button>
 <button type="button" class="top-pill" id="topIA">
 <div class="top-circ">
 <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10.7l-5 3.6 1.9 5.7-4.9-3.6-4.9 3.6 1.9-5.7-5-3.6 6.1-1.9z"/></svg>
 </div>
-<span>Con IA</span>
+<span data-i18n="desc_ia">Con IA</span>
 </button>
 <button type="button" class="top-pill" id="topLeidos">
 <div class="top-circ">
 <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
 </div>
-<span>Según leídos</span>
+<span data-i18n="desc_leidos">Según leídos</span>
 </button>
 <button type="button" class="top-pill" id="topActualizar">
 <div class="top-circ">
 <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
 </div>
-<span>Actualizar</span>
+<span data-i18n="desc_act">Actualizar</span>
 </button>
 </div>
 
@@ -867,8 +890,8 @@ Mis libros
 </div>
 
 <div class="desc-sec-head">
-<h2>Categorías</h2>
-<button type="button" class="desc-mas" id="btnMasCategorias">Más</button>
+<h2 data-i18n="desc_cats">Categorías</h2>
+<button type="button" class="desc-mas" id="btnMasCategorias" data-i18n="mas">Más</button>
 </div>
 <div class="desc-strip" id="listaCategorias"></div>
 
@@ -884,10 +907,10 @@ Mis libros
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverMetadatos">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Mis libros
+<span data-i18n="mis_libros">Mis libros</span>
 </button>
 </div>
-<h2 style="margin-top:0">🛠️ Administrador de metadatos</h2>
+<h2 style="margin-top:0" data-i18n="meta_titulo">🛠️ Administrador de metadatos</h2>
 <div id="metaStats" class="meta-stats"></div>
 
 <div class="modo-bar">
@@ -948,7 +971,7 @@ Mis libros
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverDetalleDesc">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Volver
+<span data-i18n="volver">Volver</span>
 </button>
 </div>
 <div class="det-head">
@@ -976,7 +999,7 @@ Volver
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverSuscripcion">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Mis libros
+<span data-i18n="mis_libros">Mis libros</span>
 </button>
 </div>
 <h2 style="margin-top:0">Cuenta y Suscripción</h2>
@@ -1007,7 +1030,7 @@ Mis libros
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverLibro">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Volver
+<span data-i18n="volver">Volver</span>
 </button>
 <div class="dialog-nav-acciones">
 <button type="button" id="goodreadsLibro" hidden style="padding:7px 9px;font-size:13px">📚 Goodreads</button>
@@ -1020,8 +1043,8 @@ Volver
 <div class="modo-bar" id="modoBar">
 <div class="modo-tabs">
 <button type="button" id="tabIsbn" class="activo">ISBN</button>
-<button type="button" id="tabTitulo">En línea</button>
-<button type="button" id="tabManual">Manual</button>
+<button type="button" id="tabTitulo" data-i18n="modo_online">En línea</button>
+<button type="button" id="tabManual" data-i18n="modo_manual">Manual</button>
 </div>
 </div>
 
@@ -1065,17 +1088,19 @@ Volver
 </label>
 <div class="fila">
 <label>Estado<select name="estado">
-<option>Por leer</option><option>Leyendo</option>
-<option>Leído</option><option>Prestado</option>
+<option value="Por leer" data-i18n="est_por_leer">Por leer</option>
+<option value="Leyendo" data-i18n="est_leyendo">Leyendo</option>
+<option value="Leído" data-i18n="est_leido">Leído</option>
+<option value="Prestado" data-i18n="est_prestado">Prestado</option>
 </select></label>
 <label>Fecha de lectura<input name="fecha_lectura" type="date"></label>
 </div>
 <label>Notas<textarea name="notas" rows="3"></textarea></label>
 <div class="fila">
-<button type="button" id="cancelar">Cancelar</button>
-<button id="guardar" class="principal">Guardar</button>
+<button type="button" id="cancelar" data-i18n="cancelar">Cancelar</button>
+<button id="guardar" class="principal" data-i18n="guardar">Guardar</button>
 </div>
-<button type="button" id="eliminar" class="peligro">Eliminar libro</button>
+<button type="button" id="eliminar" class="peligro" data-i18n="eliminar_libro">Eliminar libro</button>
 </form>
 </dialog>
 
@@ -1083,7 +1108,7 @@ Volver
 <div class="dialog-nav">
 <button type="button" class="btn-volver" id="volverEstante">
 <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-Volver
+<span data-i18n="volver">Volver</span>
 </button>
 </div>
 <h2 style="margin-top:0">Escanear estante</h2>
@@ -1131,6 +1156,7 @@ let buscandoCaratulas = false, cancelarBusqueda = false;
 let completandoMeta = false, cancelarMeta = false, cambiosMetaPendientes = [];
 let archivoEstante = null, detectadosEstante = [];
 let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "vendidos", catActiva = "fiction", idiomaDescubrir = "mix";
+let idiomaAppPref = "auto", idiomaAppActual = "es";
 let amazonDominio = "amazon.com";
 let suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
 let detalleActual = null, btnTarjetaActual = null;
@@ -1144,6 +1170,182 @@ e?.preventDefault();
 try { await fn(e); } catch (err) { alert("Error: " + (err.message || err)); }
 };
 const normalizar = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+// --- Internacionalización (Español, Inglés, Hebreo + RTL) ---
+const I18N = {
+es: {
+cuenta_rovi: "Cuenta ROVI:", estado_sub: "Estado de suscripción:", coleccion: "Colección",
+menu_agregar: "+ Agregar libro", menu_escaner: "📷 Escanear estante", menu_descubrir: "✨ Descubrir",
+menu_metadatos: "🛠️ Metadatos", menu_ajustes: "⚙️ Ajustes", menu_ayuda: "❓ Ayuda",
+menu_vaciar: "🗑️ Vaciar biblioteca", cerrar_sesion: "Cerrar sesión",
+entrar: "Entrar", crear_cuenta: "Crear cuenta", correo: "Correo", clave: "Contraseña",
+confirmar_clave: "Confirmar contraseña", olvide_clave: "¿Olvidaste tu contraseña?",
+tab_libros: "Libros", tab_estantes: "Estantes", tab_etiquetas: "Etiquetas", tab_deseos: "Lista de deseos",
+mis_libros: "Mis libros", volver: "Volver", cancelar: "Cancelar", guardar: "Guardar",
+eliminar_libro: "Eliminar libro", detener: "Detener", ver_todos: "Ver todos", mas: "Más", menos: "Menos",
+ph_buscar: "Buscar por título, autor, ISBN, estante, etiqueta...",
+ph_buscar_est: "Buscar estante o ubicación...", ph_buscar_etiq: "Buscar etiqueta...",
+est_todos: "Todos", est_por_leer: "Por leer", est_leyendo: "Leyendo", est_leido: "Leído", est_prestado: "Prestado",
+ord_tit_asc: "Orden: Título (A–Z)", ord_tit_desc: "Orden: Título (Z–A)", ord_aut_asc: "Orden: Autor (A–Z)",
+ord_aut_desc: "Orden: Autor (Z–A)", ord_ubic: "Orden: Estante / Ubicación",
+ord_fec_desc: "Orden: Lectura (recientes)", ord_fec_asc: "Orden: Lectura (antiguas)",
+vis_auto: "Vista: Auto", vis_2: "2 por fila", vis_3: "3 por fila", vis_4: "4 por fila", vis_mos: "Mosaico (solo tapas)",
+nuevo_estante: "+ Nuevo estante", nueva_etiq: "+ Nueva etiqueta",
+est_vacio_1: "Organiza tus libros según el lugar físico donde los guardas: Sala · Nivel 1, Estudio o Dormitorio.",
+est_vacio_btn: "Crear mi primer estante",
+etiq_vacio_1: "Agrupa libros de distintas estanterías con etiquetas personalizadas.",
+etiq_vacio_btn: "Crear mi primera etiqueta",
+agg_titulo: "Agregar libros", agg_sub: "Elige cómo quieres añadir libros a tu biblioteca:",
+agg_online_t: "Buscar en línea", agg_online_d: "Busca por título, autor, editorial o año en Google Books y Open Library.",
+agg_isbn_t: "Por ISBN / Código de barras", agg_isbn_d: "Escanea el código de barras con la cámara o escribe el ISBN para completar los datos.",
+agg_scan_t: "Escanear estante / títulos", agg_scan_d: "Toma una foto de tus libros o lomos para detectarlos automáticamente con IA.",
+agg_man_t: "Agregar manualmente", agg_man_d: "Escribe los datos del libro tú mismo y sube una foto de la carátula.",
+modo_online: "En línea", modo_manual: "Manual",
+ajustes_titulo: "Ajustes", aj_idioma_app: "Idioma de la app", aj_idioma_app_d: "Automático según tu teléfono",
+aj_tema: "Tema", aj_tema_d: "Colores y modo de pantalla",
+aj_estilo: "Estilo de presentación", aj_estilo_d: "Diseño de tarjetas y espaciado",
+aj_amazon: "Tienda de Amazon", aj_amazon_d: "Para enlaces de compra / Kindle",
+aj_idioma_desc: "Idioma en Descubrir", aj_idioma_desc_d: "Idioma de recomendaciones y superventas",
+aj_caratulas: "Buscar carátulas", aj_importar: "Importar biblioteca", aj_exportar: "Exportar biblioteca (CSV)",
+aj_sub: "Ajustes de suscripción", aj_gemini: "Clave API de Gemini (IA)",
+desc_top: "Top", desc_vendidos: "Superventas", desc_parati: "Para ti", desc_ia: "Con IA",
+desc_leidos: "Según leídos", desc_act: "Actualizar", desc_cats: "Categorías",
+meta_titulo: "🛠️ Administrador de metadatos", ayuda_titulo: "❓ Guía rápida de ROVI Books",
+ay_agregar: "Abre las 4 formas de sumar libros: buscar en línea, escanear código de barras (ISBN), fotografiar un estante con IA o escribir los datos a mano.",
+ay_escaner: "Toma una foto de los lomos de tus libros para que Gemini detecte varios títulos y autores de una sola vez.",
+ay_descubrir: "Explora superventas por categoría, recomendaciones personalizadas según tus lecturas y sugerencias con IA. Toca cualquier libro para ver su sinopsis, páginas, Goodreads o Amazon/Kindle.",
+ay_est_t: "📚 Estantes y 🏷️ Etiquetas",
+ay_est_d: "Organiza tus libros por su ubicación física en casa (Estantes) o agrúpalos por temas y colecciones (Etiquetas) desde las pestañas superiores.",
+ay_deseos: "Muestra rápidamente todos los libros marcados como 'Por leer' o agregados desde Descubrir.",
+ay_meta: "Completa en lote editorial, año, género o ISBN faltantes, limpia nombres de autores y unifica valores repetidos.",
+ay_ajustes: "Personaliza el idioma, tema visual, estilo de presentación, tienda de Amazon, busca carátulas faltantes e importa o exporta tu biblioteca en CSV."
+},
+en: {
+cuenta_rovi: "ROVI Account:", estado_sub: "Subscription status:", coleccion: "Collection",
+menu_agregar: "+ Add book", menu_escaner: "📷 Scan bookshelf", menu_descubrir: "✨ Discover",
+menu_metadatos: "🛠️ Metadata", menu_ajustes: "⚙️ Settings", menu_ayuda: "❓ Help",
+menu_vaciar: "🗑️ Clear library", cerrar_sesion: "Sign out",
+entrar: "Sign in", crear_cuenta: "Create account", correo: "Email", clave: "Password",
+confirmar_clave: "Confirm password", olvide_clave: "Forgot your password?",
+tab_libros: "Books", tab_estantes: "Shelves", tab_etiquetas: "Tags", tab_deseos: "Wishlist",
+mis_libros: "My books", volver: "Back", cancelar: "Cancel", guardar: "Save",
+eliminar_libro: "Delete book", detener: "Stop", ver_todos: "Show all", mas: "More", menos: "Less",
+ph_buscar: "Search by title, author, ISBN, shelf, tag...",
+ph_buscar_est: "Search shelf or location...", ph_buscar_etiq: "Search tag...",
+est_todos: "All", est_por_leer: "To read", est_leyendo: "Reading", est_leido: "Read", est_prestado: "Loaned",
+ord_tit_asc: "Sort: Title (A–Z)", ord_tit_desc: "Sort: Title (Z–A)", ord_aut_asc: "Sort: Author (A–Z)",
+ord_aut_desc: "Sort: Author (Z–A)", ord_ubic: "Sort: Shelf / Location",
+ord_fec_desc: "Sort: Read date (newest)", ord_fec_asc: "Sort: Read date (oldest)",
+vis_auto: "View: Auto", vis_2: "2 per row", vis_3: "3 per row", vis_4: "4 per row", vis_mos: "Mosaic (covers only)",
+nuevo_estante: "+ New shelf", nueva_etiq: "+ New tag",
+est_vacio_1: "Organize your books by physical location: Living Room · Shelf 1, Study, or Bedroom.",
+est_vacio_btn: "Create my first shelf",
+etiq_vacio_1: "Group books from different shelves with custom tags.",
+etiq_vacio_btn: "Create my first tag",
+agg_titulo: "Add books", agg_sub: "Choose how you want to add books to your library:",
+agg_online_t: "Search online", agg_online_d: "Search by title, author, publisher, or year on Google Books and Open Library.",
+agg_isbn_t: "By ISBN / Barcode", agg_isbn_d: "Scan the barcode with your camera or type the ISBN to auto-fill details.",
+agg_scan_t: "Scan bookshelf / spines", agg_scan_d: "Take a photo of your books or spines to detect them automatically with AI.",
+agg_man_t: "Add manually", agg_man_d: "Enter book details yourself and upload a cover photo.",
+modo_online: "Online", modo_manual: "Manual",
+ajustes_titulo: "Settings", aj_idioma_app: "App language", aj_idioma_app_d: "Automatic from your device",
+aj_tema: "Theme", aj_tema_d: "Colors and display mode",
+aj_estilo: "Presentation style", aj_estilo_d: "Card layout and spacing",
+aj_amazon: "Amazon store", aj_amazon_d: "For buy / Kindle links",
+aj_idioma_desc: "Discover language", aj_idioma_desc_d: "Language for recommendations and bestsellers",
+aj_caratulas: "Find covers", aj_importar: "Import library", aj_exportar: "Export library (CSV)",
+aj_sub: "Subscription settings", aj_gemini: "Gemini API Key (AI)",
+desc_top: "Top", desc_vendidos: "Bestsellers", desc_parati: "For you", desc_ia: "With AI",
+desc_leidos: "Based on read", desc_act: "Refresh", desc_cats: "Categories",
+meta_titulo: "🛠️ Metadata Manager", ayuda_titulo: "❓ ROVI Books Quick Guide",
+ay_agregar: "Opens the 4 ways to add books: search online, scan barcode (ISBN), photograph a shelf with AI, or enter details manually.",
+ay_escaner: "Take a photo of your book spines so Gemini detects multiple titles and authors at once.",
+ay_descubrir: "Explore category bestsellers, personalized picks, and AI recommendations. Tap any book for synopsis, pages, Goodreads, or Amazon/Kindle.",
+ay_est_t: "📚 Shelves & 🏷️ Tags",
+ay_est_d: "Organize books by physical location (Shelves) or group them by custom topics (Tags) using the top tabs.",
+ay_deseos: "Quickly view all books marked 'To read' or added from Discover.",
+ay_meta: "Batch-fill missing publisher, year, genre, or ISBN, clean author names, and merge duplicates.",
+ay_ajustes: "Customize language, visual theme, presentation style, Amazon store, find missing covers, and import/export CSV."
+},
+he: {
+cuenta_rovi: "חשבון ROVI:", estado_sub: "מצב מנוי:", coleccion: "אוסף",
+menu_agregar: "+ הוסף ספר", menu_escaner: "📷 סריקת מדף", menu_descubrir: "✨ גלה ספרים",
+menu_metadatos: "🛠️ מטא-דאטה", menu_ajustes: "⚙️ הגדרות", menu_ayuda: "❓ עזרה",
+menu_vaciar: "🗑️ רוקן ספרייה", cerrar_sesion: "התנתק",
+entrar: "התחבר", crear_cuenta: "צור חשבון", correo: "אימייל", clave: "סיסמה",
+confirmar_clave: "אימות סיסמה", olvide_clave: "שכחת סיסמה?",
+tab_libros: "ספרים", tab_estantes: "מדפים", tab_etiquetas: "תגיות", tab_deseos: "רשימת משאלות",
+mis_libros: "הספרים שלי", volver: "חזור", cancelar: "ביטול", guardar: "שמור",
+eliminar_libro: "מחק ספר", detener: "עצור", ver_todos: "הצג הכל", mas: "עוד", menos: "פחות",
+ph_buscar: "חפש לפי כותר, מחבר, ISBN, מדף, תגית...",
+ph_buscar_est: "חפש מדף או מיקום...", ph_buscar_etiq: "חפש תגית...",
+est_todos: "הכל", est_por_leer: "לקריאה", est_leyendo: "קורא עכשיו", est_leido: "נקרא", est_prestado: "מושאל",
+ord_tit_asc: "מיון: כותר (א–ת)", ord_tit_desc: "מיון: כותר (ת–א)", ord_aut_asc: "מיון: מחבר (א–ת)",
+ord_aut_desc: "מיון: מחבר (ת–א)", ord_ubic: "מיון: מדף / מיקום",
+ord_fec_desc: "מיון: תאריך קריאה (חדש)", ord_fec_asc: "מיון: תאריך קריאה (ישן)",
+vis_auto: "תצוגה: אוטומטית", vis_2: "2 בשורה", vis_3: "3 בשורה", vis_4: "4 בשורה", vis_mos: "פסיפס (כריכות בלבד)",
+nuevo_estante: "+ מדף חדש", nueva_etiq: "+ תגית חדשה",
+est_vacio_1: "ארגן את הספרים לפי המיקום הפיזי בבית: סלון · מדף 1, חדר עבודה או חדר שינה.",
+est_vacio_btn: "צור מדף ראשון",
+etiq_vacio_1: "קבץ ספרים ממדפים שונים בעזרת תגיות מותאמות אישית.",
+etiq_vacio_btn: "צור תגית ראשונה",
+agg_titulo: "הוספת ספרים", agg_sub: "בחר כיצד להוסיף ספרים לספרייה שלך:",
+agg_online_t: "חיפוש מקוון", agg_online_d: "חפש לפי כותר, מחבר, הוצאה או שנה ב-Google Books ו-Open Library.",
+agg_isbn_t: "לפי ISBN / ברקוד", agg_isbn_d: "סרוק את הברקוד במצלמה או הקלד ISBN למילוי אוטומטי.",
+agg_scan_t: "סריקת מדף / כותרים", agg_scan_d: "צלם את שדרות הספרים לזיהוי אוטומטי בעזרת בינה מלאכותית.",
+agg_man_t: "הוספה ידנית", agg_man_d: "הזן את פרטי הספר בעצמך והעלה תמונת כריכה.",
+modo_online: "מקוון", modo_manual: "ידני",
+ajustes_titulo: "הגדרות", aj_idioma_app: "שפת האפליקציה", aj_idioma_app_d: "אוטומטי לפי שפת הטלפון",
+aj_tema: "ערכת נושא", aj_tema_d: "צבעים ומצב תצוגה",
+aj_estilo: "סגנון תצוגה", aj_estilo_d: "עיצוב כרטיסים וריווח",
+aj_amazon: "חנות אמזון", aj_amazon_d: "עבור קישורי קנייה ו-Kindle",
+aj_idioma_desc: "שפה ב'גלה ספרים'", aj_idioma_desc_d: "שפת ההמלצות ורבי המכר",
+aj_caratulas: "חפש כריכות", aj_importar: "ייבוא ספרייה", aj_exportar: "ייצוא ספרייה (CSV)",
+aj_sub: "הגדרות מנוי", aj_gemini: "מפתח API של Gemini (AI)",
+desc_top: "מובילים", desc_vendidos: "רבי מכר", desc_parati: "עבורך", desc_ia: "עם AI",
+desc_leidos: "לפי ספרים שנקראו", desc_act: "רענן", desc_cats: "קטגוריות",
+meta_titulo: "🛠️ מנהל מטא-דאטה", ayuda_titulo: "❓ מדריך מהיר ל-ROVI Books",
+ay_agregar: "פותח 4 דרכים להוספת ספרים: חיפוש מקוון, סריקת ברקוד (ISBN), צילום מדף עם AI או הזנה ידנית.",
+ay_escaner: "צלם את שדרות הספרים כדי ש-Gemini יזהה מספר כותרים ומחברים בבת אחת.",
+ay_descubrir: "גלה רבי מכר לפי קטגוריה, המלצות מותאמות אישית והצעות AI. לחץ על ספר לתקציר, עמודים, Goodreads ואמזון.",
+ay_est_t: "📚 מדפים ו-🏷️ תגיות",
+ay_est_d: "ארגן ספרים לפי מיקום פיזי (מדפים) או קבץ אותם לפי נושאים (תגיות) מהלשוניות למעלה.",
+ay_deseos: "מציג במהירות את כל הספרים שסומנו 'לקריאה' או נוספו מ'גלה ספרים'.",
+ay_meta: "משלים אוטומטית הוצאה, שנה, ז'אנר ו-ISBN חסרים, מנקה שמות ומאחד כפילויות.",
+ay_ajustes: "התאם שפה, ערכת נושא, סגנון תצוגה, חנות אמזון, חיפוש כריכות וייבוא/ייצוא CSV."
+}
+};
+
+function detectarIdiomaTelefono() {
+const code = (navigator.languages?.[0] || navigator.language || "es").slice(0, 2).toLowerCase();
+return I18N[code] ? code : "en";
+}
+
+function t(clave) {
+return I18N[idiomaAppActual]?.[clave] || I18N.es[clave] || clave;
+}
+
+function aplicarIdiomaApp(pref) {
+idiomaAppPref = ["auto", "es", "en", "he"].includes(pref) ? pref : "auto";
+idiomaAppActual = idiomaAppPref === "auto" ? detectarIdiomaTelefono() : idiomaAppPref;
+$("ajusteIdiomaApp").value = idiomaAppPref;
+try { localStorage.setItem("rovi_app_lang", idiomaAppPref); } catch {}
+
+document.documentElement.lang = idiomaAppActual;
+document.documentElement.dir = idiomaAppActual === "he" ? "rtl" : "ltr";
+
+document.querySelectorAll("[data-i18n]").forEach(el => {
+const val = t(el.dataset.i18n);
+if (val) el.textContent = val;
+});
+document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+const val = t(el.dataset.i18nPh);
+if (val) el.placeholder = val;
+});
+pintarEstantes();
+pintarEtiquetas();
+}
+// --- Fin Internacionalización ---
 
 async function fetchJsonTimeout(url, ms = 5000) {
 const ctrl = new AbortController();
@@ -1198,14 +1400,14 @@ $("optAgregarEscaner").onclick = abrirEscanerEstante;
 $("optAgregarManual").onclick = () => abrir(null, "manual");
 // --- Fin Pantalla Agregar libros ---
 
-// --- Ajustes (Tema, Estilo, Amazon, Idioma, Carátulas, Importar/Exportar, Gemini Key) ---
+// --- Ajustes (Idioma, Tema, Estilo, Amazon, Idioma Descubrir, Carátulas, Importar/Exportar, Gemini Key) ---
 function aplicarTema(tema) {
 const validos = ["auto", "light", "dark", "oled", "sepia", "ocean"];
-const t = validos.includes(tema) ? tema : "auto";
-if (t === "auto") document.documentElement.removeAttribute("data-theme");
-else document.documentElement.setAttribute("data-theme", t);
-$("ajusteTema").value = t;
-try { localStorage.setItem("rovi_tema", t); } catch {}
+const tm = validos.includes(tema) ? tema : "auto";
+if (tm === "auto") document.documentElement.removeAttribute("data-theme");
+else document.documentElement.setAttribute("data-theme", tm);
+$("ajusteTema").value = tm;
+try { localStorage.setItem("rovi_tema", tm); } catch {}
 }
 
 function aplicarEstilo(estilo) {
@@ -1243,6 +1445,7 @@ actualizarResumenAjustes();
 $("ventanaAjustes").showModal();
 };
 $("volverAjustes").onclick = () => $("ventanaAjustes").close();
+$("ajusteIdiomaApp").onchange = e => aplicarIdiomaApp(e.target.value);
 $("ajusteTema").onchange = e => aplicarTema(e.target.value);
 $("ajusteEstilo").onchange = e => aplicarEstilo(e.target.value);
 $("ajusteAmazon").onchange = e => aplicarAmazonDominio(e.target.value);
@@ -1308,7 +1511,7 @@ return [...mapa.values()].sort((a, b) => compararTexto(a.nombre, b.nombre));
 
 function pintarEstantes() {
 const todos = obtenerTodosEstantes();
-$("tabVistaEstantes").textContent = `Estantes (${todos.length})`;
+$("tabVistaEstantes").textContent = `${t("tab_estantes")} (${todos.length})`;
 const q = normalizar($("buscarEstante").value);
 const visibles = todos.filter(e => normalizar(e.nombre).includes(q));
 
@@ -1322,10 +1525,10 @@ card.style.borderTopColor = paletaEtiquetas[idx % paletaEtiquetas.length];
 const head = crear("div", "", "etiq-card-head");
 head.append(
 crear("span", `📚 ${est.nombre}`, "etiq-card-nom"),
-crear("span", `${est.n} ${est.n === 1 ? "libro" : "libros"}`, "etiq-card-cnt")
+crear("span", String(est.n), "etiq-card-cnt")
 );
 const acc = crear("div", "", "etiq-card-acc");
-const btnVer = crear("button", "Ver libros", "principal");
+const btnVer = crear("button", t("tab_libros"), "principal");
 btnVer.type = "button";
 btnVer.onclick = () => {
 estanteFiltro = est.nombre;
@@ -1333,7 +1536,7 @@ etiquetaFiltro = null;
 $("filtro").value = "";
 cambiarTabPrincipal("libros");
 };
-const btnEd = crear("button", "Editar", "");
+const btnEd = crear("button", "✎", "");
 btnEd.type = "button";
 btnEd.onclick = () => abrirModalUbicacion(est);
 
@@ -1381,7 +1584,7 @@ return lbl;
 
 function abrirModalUbicacion(est = null) {
 estanteEditando = est;
-$("tituloModalUbicacion").textContent = est ? "Editar estante" : "Nuevo estante";
+$("tituloModalUbicacion").textContent = est ? "Editar estante" : t("nuevo_estante");
 $("nombreUbicacionInput").value = est?.nombre || "";
 $("filtrarLibrosUbicacion").value = "";
 seleccionLibrosUbicacion = new Set();
@@ -1418,7 +1621,7 @@ if (!nombre) throw new Error("Escribe un nombre para el estante.");
 
 const btn = $("guardarUbicacionBtn");
 btn.disabled = true;
-btn.textContent = "Guardando...";
+btn.textContent = "...";
 try {
 const kNuevo = normalizar(nombre);
 const kViejo = estanteEditando ? normalizar(estanteEditando.nombre) : null;
@@ -1452,7 +1655,7 @@ pintarEstantes();
 pintar();
 } finally {
 btn.disabled = false;
-btn.textContent = "Guardar estante";
+btn.textContent = t("guardar");
 }
 });
 // --- Fin Sistema de Estantes ---
@@ -1515,7 +1718,7 @@ pintarEtiquetas();
 
 function pintarEtiquetas() {
 const todas = obtenerTodasEtiquetas();
-$("tabVistaEtiquetas").textContent = `Etiquetas (${todas.length})`;
+$("tabVistaEtiquetas").textContent = `${t("tab_etiquetas")} (${todas.length})`;
 const q = normalizar($("buscarEtiqueta").value);
 const visibles = todas.filter(e => normalizar(e.nombre).includes(q));
 
@@ -1529,10 +1732,10 @@ card.style.borderTopColor = et.color;
 const head = crear("div", "", "etiq-card-head");
 head.append(
 crear("span", et.nombre, "etiq-card-nom"),
-crear("span", `${et.n} ${et.n === 1 ? "libro" : "libros"}`, "etiq-card-cnt")
+crear("span", String(et.n), "etiq-card-cnt")
 );
 const acc = crear("div", "", "etiq-card-acc");
-const btnVer = crear("button", "Ver libros", "principal");
+const btnVer = crear("button", t("tab_libros"), "principal");
 btnVer.type = "button";
 btnVer.onclick = () => {
 etiquetaFiltro = et.nombre;
@@ -1540,7 +1743,7 @@ estanteFiltro = null;
 $("filtro").value = "";
 cambiarTabPrincipal("libros");
 };
-const btnEd = crear("button", "Editar", "");
+const btnEd = crear("button", "✎", "");
 btnEd.type = "button";
 btnEd.onclick = () => abrirModalEtiqueta(et);
 
@@ -1599,7 +1802,7 @@ return lbl;
 
 function abrirModalEtiqueta(et = null) {
 etiquetaEditando = et;
-$("tituloModalEtiqueta").textContent = et ? "Editar etiqueta" : "Nueva etiqueta";
+$("tituloModalEtiqueta").textContent = et ? "Editar etiqueta" : t("nueva_etiq");
 $("nombreEtiquetaInput").value = et?.nombre || "";
 colorEtiquetaSel = et?.color || paletaEtiquetas[0];
 $("filtrarLibrosEtiqueta").value = "";
@@ -1648,7 +1851,7 @@ if (!nombre) throw new Error("Escribe un nombre para la etiqueta.");
 
 const btn = $("guardarEtiquetaBtn");
 btn.disabled = true;
-btn.textContent = "Guardando...";
+btn.textContent = "...";
 try {
 const kNuevo = normalizar(nombre);
 const kViejo = etiquetaEditando ? normalizar(etiquetaEditando.nombre) : null;
@@ -1680,7 +1883,7 @@ pintarEtiquetas();
 pintar();
 } finally {
 btn.disabled = false;
-btn.textContent = "Guardar etiqueta";
+btn.textContent = t("guardar");
 }
 });
 // --- Fin Sistema de Etiquetas ---
@@ -2124,7 +2327,7 @@ $("tabRegistro").classList.toggle("activo", esRegistro);
 $("wrapClave2").hidden = !esRegistro;
 $("clave2").required = esRegistro;
 $("clave").autocomplete = esRegistro ? "new-password" : "current-password";
-$("btnAuth").textContent = esRegistro ? "Crear cuenta" : "Entrar";
+$("btnAuth").textContent = esRegistro ? t("crear_cuenta") : t("entrar");
 $("olvideClave").hidden = esRegistro;
 mostrarMensajeAuth("");
 }
@@ -2150,7 +2353,7 @@ try { localStorage.setItem("rovi_desc_lang", idiomaDescubrir); } catch {}
 }
 
 function compararTexto(a, b) {
-return String(a || "").localeCompare(String(b || ""), "es", { sensitivity: "base", numeric: true });
+return String(a || "").localeCompare(String(b || ""), idiomaAppActual, { sensitivity: "base", numeric: true });
 }
 
 function ordenarLista(arr) {
@@ -2177,6 +2380,7 @@ $("recuperar").hidden = false;
 });
 
 async function iniciar() {
+try { aplicarIdiomaApp(localStorage.getItem("rovi_app_lang") || "auto"); } catch { aplicarIdiomaApp("auto"); }
 try { aplicarTema(localStorage.getItem("rovi_tema") || "auto"); } catch { aplicarTema("auto"); }
 try { aplicarEstilo(localStorage.getItem("rovi_estilo") || "estandar"); } catch { aplicarEstilo("estandar"); }
 try { aplicarAmazonDominio(localStorage.getItem("rovi_amazon_dom") || "amazon.com"); } catch { aplicarAmazonDominio("amazon.com"); }
@@ -2226,14 +2430,14 @@ const q = normalizar($("buscar").value), estado = $("filtro").value;
 $("limpiarBuscar").hidden = !$("buscar").value;
 
 if (estanteFiltro) {
-$("bannerEstanteTexto").textContent = `📚 Estante: ${estanteFiltro}`;
+$("bannerEstanteTexto").textContent = `📚 ${estanteFiltro}`;
 $("bannerEstanteActivo").hidden = false;
 } else {
 $("bannerEstanteActivo").hidden = true;
 }
 
 if (etiquetaFiltro) {
-$("bannerEtiquetaTexto").textContent = `🏷️ Etiqueta: ${etiquetaFiltro}`;
+$("bannerEtiquetaTexto").textContent = `🏷️ ${etiquetaFiltro}`;
 $("bannerEtiquetaActiva").hidden = false;
 } else {
 $("bannerEtiquetaActiva").hidden = true;
@@ -2248,7 +2452,7 @@ const filtrados = libros.filter(l =>
 normalizar([l.titulo,l.autor,l.isbn,l.editorial,l.genero,l.ubicacion,l.fecha_lectura,l.etiquetas].join(" ")).includes(q)
 );
 const visibles = ordenarLista(filtrados);
-$("total").textContent = `${visibles.length} de ${libros.length} libros`;
+$("total").textContent = `${visibles.length} / ${libros.length} ${t("tab_libros").toLowerCase()}`;
 $("lista").replaceChildren(...visibles.map(l => {
 const b = crear("button", "", "libro");
 b.title = l.autor ? `${l.titulo} — ${l.autor}` : l.titulo;
@@ -2304,7 +2508,7 @@ if (etiquetaFiltro) form.elements.etiquetas.value = etiquetaFiltro;
 }
 pintarSugerenciasUbicacionForm();
 pintarSugerenciasEtiquetasForm();
-$("tituloVentana").textContent = libro ? "Editar libro" : "Agregar libro";
+$("tituloVentana").textContent = libro ? "Editar libro" : t("agg_titulo");
 $("eliminar").hidden = !libro;
 $("compartirLibro").hidden = !libro;
 $("amazonLibro").hidden = !libro;
@@ -2736,7 +2940,7 @@ perfil.autores.slice(0, 2).forEach(a => consultas.push({ tipo: "author", valor: 
 perfil.generos.slice(0, 1).forEach(g => consultas.push({ tipo: "subject", valor: g, q: `subject:"${g}"`, motivo: `Género frecuente: ${g}` }));
 if (!consultas.length) throw new Error("Agrega al menos un par de libros con autor o género para poder recomendarte títulos.");
 
-$("tituloSeccionDescubrir").textContent = soloLeidos ? "Basado en tus leídos" : "Para ti";
+$("tituloSeccionDescubrir").textContent = soloLeidos ? t("desc_leidos") : t("desc_parati");
 $("estadoDescubrir").textContent = "Buscando libros afines a tus gustos...";
 
 const startIdx = Math.floor(Math.random() * 5);
@@ -2816,7 +3020,7 @@ if (!sugerencias.length) {
 $("estadoDescubrir").textContent = "No encontré títulos nuevos ahora. Pulsa Actualizar o cambia el idioma arriba.";
 return;
 }
-$("estadoDescubrir").textContent = `${sugerencias.length} sugerencias basadas en ${perfil.usandoLeidos ? "tus libros leídos" : "tu biblioteca"} · Toca un libro para ver su resumen`;
+$("estadoDescubrir").textContent = `${sugerencias.length} sugerencias · Toca un libro para ver su resumen`;
 pintarSugerencias(sugerencias);
 }
 
@@ -2925,7 +3129,7 @@ async function descubrirMasVendidos() {
 const conf = categoriasConfig.find(c => c.key === catActiva) || categoriasConfig[0];
 const perfil = analizarPerfilLectura();
 
-$("tituloSeccionDescubrir").textContent = `Superventas · ${conf.nombre}`;
+$("tituloSeccionDescubrir").textContent = `${t("desc_vendidos")} · ${conf.nombre}`;
 $("estadoDescubrir").textContent = `Cargando los más populares en ${conf.nombre}...`;
 
 let lista = [];
@@ -2973,7 +3177,7 @@ const reglaIdioma = idiomaDescubrir === "es"
 ? "Recomienda libros en INGLÉS con sus títulos originales en inglés."
 : "Incluye una mezcla equilibrada de libros en ESPAÑOL (autores hispanohablantes o ediciones en español) y en INGLÉS.";
 
-$("tituloSeccionDescubrir").textContent = "Recomendados con IA";
+$("tituloSeccionDescubrir").textContent = t("desc_ia");
 $("estadoDescubrir").textContent = "Consultando a Gemini según tus gustos de lectura...";
 const muestra = perfil.base.slice(0, 40).map(l => `- ${l.titulo}${l.autor ? ` (${l.autor})` : ""}${l.genero ? ` [${l.genero}]` : ""}`).join("\n");
 const prompt = `Basándote en estos libros que el usuario ha leído o tiene en su biblioteca:\n${muestra}\n\nRecomienda exactamente 9 libros NUEVOS que NO estén en esa lista, variados (no todos del mismo autor) y que encajen con sus gustos.
@@ -3074,7 +3278,7 @@ $("infoDescubrirBtn").setAttribute("aria-expanded", String(!visible));
 
 $("btnMasCategorias").onclick = () => {
 const exp = $("listaCategorias").classList.toggle("expandido");
-$("btnMasCategorias").textContent = exp ? "Menos" : "Más";
+$("btnMasCategorias").textContent = exp ? t("menos") : t("mas");
 };
 
 $("topSuperventas").onclick = () => { seleccionarModoDescubrir("vendidos"); intentar(ejecutarDescubrir)(); };
@@ -3578,13 +3782,13 @@ return null;
 $("detenerProgresoBtn").onclick = () => {
 cancelarBusqueda = true;
 $("detenerProgresoBtn").disabled = true;
-$("detenerProgresoBtn").textContent = "Deteniendo...";
+$("detenerProgresoBtn").textContent = "...";
 };
 
 $("buscarCaratulasBtn").onclick = intentar(async () => {
 if (buscandoCaratulas) {
 cancelarBusqueda = true;
-$("ajusteCaratulasResumen").textContent = "Deteniendo...";
+$("ajusteCaratulasResumen").textContent = "...";
 return;
 }
 const pendientes = libros.filter(l => !l.caratula);
@@ -3596,7 +3800,7 @@ buscandoCaratulas = true;
 cancelarBusqueda = false;
 $("barraProgreso").hidden = false;
 $("detenerProgresoBtn").disabled = false;
-$("detenerProgresoBtn").textContent = "Detener";
+$("detenerProgresoBtn").textContent = t("detener");
 
 let wakeLock = null;
 try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen"); } catch {}
@@ -3621,7 +3825,7 @@ encontradas++;
 desdeUltimoPintado++;
 }
 }
-$("progresoTxt").textContent = `🖼️ ${procesados}/${pendientes.length} revisados · ${encontradas} encontradas`;
+$("progresoTxt").textContent = `🖼️ ${procesados}/${pendientes.length} · ${encontradas} ✓`;
 }));
 
 if (desdeUltimoPintado >= 12) {
