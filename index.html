@@ -24,6 +24,34 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .logo-texto{display:flex;flex-direction:column;line-height:1.05}
 .logo-marca{font-size:22px;font-weight:800;letter-spacing:.12em;color:var(--texto)}
 .logo-sub{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--color);margin-top:2px}
+/* Pestañas principales (Libros / Etiquetas / Lista de deseos) */
+.app-tabs{display:flex;gap:18px;border-bottom:1px solid var(--linea);margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
+.app-tabs::-webkit-scrollbar{display:none}
+.app-tab{border:0;border-bottom:2.5px solid transparent;border-radius:0;background:transparent;color:var(--suave);padding:10px 4px;font-weight:600;font-size:15px;white-space:nowrap;width:auto}
+.app-tab.activo{color:var(--texto);border-bottom-color:var(--color)}
+/* Vista Etiquetas */
+.etiq-vacio{text-align:center;padding:34px 16px 24px;max-width:420px;margin:0 auto}
+.etiq-vacio svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto 20px}
+.etiq-vacio p{margin:6px 0;color:var(--suave);font-size:15px;line-height:1.5}
+.etiq-vacio .enlace{font-size:15px;font-weight:600;padding:0;text-decoration:none}
+.etiq-vacio .enlace:hover{text-decoration:underline}
+.etiq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.etiq-card{background:var(--caja);border:1px solid var(--linea);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--color)}
+.etiq-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.etiq-card-nom{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etiq-card-cnt{font-size:12px;color:var(--suave);background:var(--fondo);padding:3px 8px;border-radius:999px;border:1px solid var(--linea);flex-shrink:0}
+.etiq-card-acc{display:flex;gap:6px}
+.etiq-card-acc button{flex:1;padding:7px 8px;font-size:13px}
+.etiq-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--caja);border:1px solid var(--linea);border-left:4px solid var(--color);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.etiq-sugeridas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.etiq-chip-btn{padding:4px 10px;font-size:12px;border-radius:999px;background:var(--fondo);border:1px solid var(--linea);color:var(--texto);width:auto}
+.etiq-chip-btn:hover{border-color:var(--color);color:var(--color)}
+.colores-row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.color-opt{width:30px;height:30px;padding:0;border-radius:50%;border:3px solid transparent;flex-shrink:0}
+.color-opt.activo{border-color:var(--texto);transform:scale(1.1)}
+#etiqLibrosLista{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
+.etiq-libro-chk{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--caja);margin:0;font-size:14px;color:var(--texto);cursor:pointer}
+.etiq-libro-chk input{width:18px;height:18px;margin:0;flex-shrink:0}
 /* Menú lateral (drawer) estilo cuenta + suscripción */
 #menuFondo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;opacity:0;pointer-events:none;transition:opacity .2s ease}
 #menuFondo.abierto{opacity:1;pointer-events:auto}
@@ -309,13 +337,25 @@ img.det-tapa{padding:0}
 
 <main id="app" hidden>
 <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+
+<div class="app-tabs" role="tablist">
+<button type="button" class="app-tab activo" id="tabVistaLibros">Libros</button>
+<button type="button" class="app-tab" id="tabVistaEtiquetas">Etiquetas (0)</button>
+<button type="button" class="app-tab" id="tabVistaDeseos">Lista de deseos</button>
+</div>
+
+<div id="seccionLibros">
+<div id="bannerEtiquetaActiva" class="etiq-banner" hidden>
+<span id="bannerEtiquetaTexto"></span>
+<button type="button" id="quitarFiltroEtiqueta" style="padding:6px 10px;font-size:13px;width:auto">Ver todos</button>
+</div>
 <div class="fila">
 <div class="buscador">
 <svg viewBox="0 0 24 24" aria-hidden="true">
 <circle cx="11" cy="11" r="7"/>
 <path d="m21 21-4.35-4.35"/>
 </svg>
-<input id="buscar" type="search" placeholder="Buscar por título, autor, ISBN..." aria-label="Buscar por título, autor o ISBN">
+<input id="buscar" type="search" placeholder="Buscar por título, autor, ISBN, etiqueta..." aria-label="Buscar por título, autor, ISBN o etiqueta">
 <button id="limpiarBuscar" type="button" aria-label="Limpiar búsqueda" hidden>&times;</button>
 </div>
 <select id="filtro" aria-label="Filtrar por estado">
@@ -342,7 +382,103 @@ img.det-tapa{padding:0}
 </div>
 <div id="total"></div>
 <div id="lista"></div>
+</div>
+
+<!-- Sección Etiquetas -->
+<div id="seccionEtiquetas" hidden>
+<div class="fila" style="align-items:center">
+<div class="buscador">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="11" cy="11" r="7"/>
+<path d="m21 21-4.35-4.35"/>
+</svg>
+<input id="buscarEtiqueta" type="search" placeholder="Buscar etiqueta..." aria-label="Buscar etiqueta">
+</div>
+<button type="button" id="nuevaEtiquetaBtn" class="principal" style="flex:0 0 auto">+ Nueva etiqueta</button>
+</div>
+
+<div id="etiquetasVacio" class="etiq-vacio" hidden>
+<svg viewBox="0 0 320 205" aria-hidden="true">
+<!-- Estante cálido de madera con soporte -->
+<rect x="22" y="122" width="276" height="11" rx="5.5" fill="#c9a882"/>
+<rect x="22" y="129" width="276" height="4" rx="2" fill="#a88660"/>
+<path d="M56 133 L64 148 L72 133 Z" fill="#9a7a56"/>
+<path d="M248 133 L256 148 L264 133 Z" fill="#9a7a56"/>
+<!-- Grupo 1: Libros izquierda (tonos verde y terracota) -->
+<rect x="44" y="40" width="22" height="82" rx="4" fill="#17614a"/>
+<rect x="44" y="54" width="22" height="6" fill="#2f8f70"/>
+<rect x="44" y="106" width="22" height="5" fill="#0f4534"/>
+<rect x="69" y="28" width="25" height="94" rx="4" fill="#d97757"/>
+<rect x="75" y="46" width="13" height="16" rx="2.5" fill="#f7dfd6"/>
+<rect x="69" y="108" width="25" height="5" fill="#b85a3c"/>
+<rect x="97" y="48" width="20" height="74" rx="4" fill="#e9b44c" transform="rotate(-7 107 122)"/>
+<!-- Grupo 2: Libros centro -->
+<rect x="144" y="52" width="21" height="70" rx="4" fill="#2b6cb0"/>
+<rect x="144" y="65" width="21" height="5" fill="#63b3ed"/>
+<rect x="168" y="42" width="24" height="80" rx="4" fill="#319795"/>
+<rect x="174" y="60" width="12" height="18" rx="2" fill="#b2f5ea"/>
+<!-- Grupo 3: Libros derecha + pequeña planta -->
+<rect x="214" y="34" width="23" height="88" rx="4" fill="#805ad5"/>
+<rect x="214" y="48" width="23" height="6" fill="#b794f4"/>
+<rect x="240" y="50" width="21" height="72" rx="4" fill="#2f8f70"/>
+<rect x="240" y="106" width="21" height="5" fill="#17614a"/>
+<!-- Hilos colgantes -->
+<line x1="78" y1="122" x2="78" y2="158" stroke="#9dada6" stroke-width="2" stroke-dasharray="3 2"/>
+<line x1="168" y1="122" x2="168" y2="158" stroke="#9dada6" stroke-width="2" stroke-dasharray="3 2"/>
+<line x1="238" y1="122" x2="238" y2="158" stroke="#9dada6" stroke-width="2" stroke-dasharray="3 2"/>
+<!-- Etiqueta 1 -->
+<g transform="translate(42,156)">
+<rect width="72" height="32" rx="7" fill="#ffffff" stroke="#d5ddd8" stroke-width="1.5"/>
+<path d="M0 7 Q0 0 7 0 L65 0 Q72 0 72 7 L72 10 L0 10 Z" fill="#d97757"/>
+<circle cx="36" cy="5" r="2.5" fill="#ffffff"/>
+<text x="36" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2b26" font-family="system-ui,sans-serif">Clásicos</text>
+</g>
+<!-- Etiqueta 2 -->
+<g transform="translate(132,156)">
+<rect width="72" height="32" rx="7" fill="#ffffff" stroke="#d5ddd8" stroke-width="1.5"/>
+<path d="M0 7 Q0 0 7 0 L65 0 Q72 0 72 7 L72 10 L0 10 Z" fill="#319795"/>
+<circle cx="36" cy="5" r="2.5" fill="#ffffff"/>
+<text x="36" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2b26" font-family="system-ui,sans-serif">Viajes</text>
+</g>
+<!-- Etiqueta 3 -->
+<g transform="translate(202,156)">
+<rect width="72" height="32" rx="7" fill="#ffffff" stroke="#d5ddd8" stroke-width="1.5"/>
+<path d="M0 7 Q0 0 7 0 L65 0 Q72 0 72 7 L72 10 L0 10 Z" fill="#805ad5"/>
+<circle cx="36" cy="5" r="2.5" fill="#ffffff"/>
+<text x="36" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2b26" font-family="system-ui,sans-serif">Favoritos</text>
+</g>
+</svg>
+<p>Agrupa libros de distintas estanterías con etiquetas personalizadas.</p>
+<p>Presiona <button type="button" id="crearEtiquetaLink" class="enlace">aquí</button> para crear una.</p>
+</div>
+
+<div id="listaEtiquetas" class="etiq-grid"></div>
+</div>
 </main>
+
+<!-- Modal Crear / Editar Etiqueta -->
+<dialog id="ventanaEtiqueta">
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverEtiqueta">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Etiquetas
+</button>
+</div>
+<h2 id="tituloModalEtiqueta" style="margin-top:0">Nueva etiqueta</h2>
+<label>Nombre de la etiqueta *
+<input id="nombreEtiquetaInput" placeholder="Ej.: Favoritos, Viajes, Clásicos">
+</label>
+<label style="margin-bottom:4px">Color</label>
+<div id="coloresEtiqueta" class="colores-row"></div>
+<label>Asignar a libros (opcional)
+<input id="filtrarLibrosEtiqueta" type="search" placeholder="Filtrar libros por título o autor...">
+</label>
+<div id="etiqLibrosLista"></div>
+<div class="fila">
+<button type="button" id="cancelarEtiqueta">Cancelar</button>
+<button type="button" id="guardarEtiquetaBtn" class="principal">Guardar etiqueta</button>
+</div>
+</dialog>
 
 <!-- Página completa de Descubrir -->
 <main id="vistaDescubrir" hidden>
@@ -607,6 +743,10 @@ Mis libros
 <label>Género<input name="genero"></label>
 </div>
 <label>Ubicación / Estante<input name="ubicacion" placeholder="Ej.: Sala, estante 2"></label>
+<label>Etiquetas (separadas por coma)
+<input name="etiquetas" placeholder="Ej.: Favoritos, Viajes, Clásicos">
+<div id="etiqSugeridasForm" class="etiq-sugeridas"></div>
+</label>
 <div class="fila">
 <label>Estado<select name="estado">
 <option>Por leer</option><option>Leyendo</option>
@@ -678,6 +818,8 @@ let archivoEstante = null, detectadosEstante = [];
 let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "vendidos", catActiva = "fiction", idiomaDescubrir = "mix";
 let suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
 let detalleActual = null, btnTarjetaActual = null;
+let vistaPrincipal = "libros", etiquetaFiltro = null, etiquetaEditando = null, colorEtiquetaSel = "#17614a";
+let seleccionLibrosEtiqueta = new Set();
 
 const revisar = r => { if (r.error) throw r.error; return r.data; };
 const intentar = fn => async e => {
@@ -701,6 +843,228 @@ const q = isbn || [libro?.titulo, libro?.autor].filter(Boolean).join(" ").trim()
 if (!q) return;
 window.open(`https://www.goodreads.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener");
 }
+
+// --- Sistema de Etiquetas y Pestañas principales ---
+const paletaEtiquetas = ["#17614a", "#d97757", "#2b6cb0", "#805ad5", "#319795", "#c05621", "#b83280", "#b7791f"];
+
+function parsearEtiquetas(str) {
+return [...new Set(String(str || "").split(",").map(x => x.trim()).filter(Boolean))];
+}
+
+function leerEtiquetasGuardadas() {
+try { return JSON.parse(localStorage.getItem("rovi_etiquetas") || "[]"); } catch { return []; }
+}
+
+function guardarEtiquetasLocal(lista) {
+try { localStorage.setItem("rovi_etiquetas", JSON.stringify(lista)); } catch {}
+}
+
+function obtenerTodasEtiquetas() {
+const mapa = new Map();
+leerEtiquetasGuardadas().forEach(e => {
+if (!e?.nombre) return;
+mapa.set(normalizar(e.nombre), { nombre: e.nombre.trim(), color: e.color || "#17614a", n: 0 });
+});
+libros.forEach(l => {
+parsearEtiquetas(l.etiquetas).forEach(nom => {
+const k = normalizar(nom);
+if (!mapa.has(k)) mapa.set(k, { nombre: nom, color: paletaEtiquetas[mapa.size % paletaEtiquetas.length], n: 0 });
+mapa.get(k).n++;
+});
+});
+return [...mapa.values()].sort((a, b) => compararTexto(a.nombre, b.nombre));
+}
+
+function cambiarTabPrincipal(tab) {
+vistaPrincipal = tab;
+$("tabVistaLibros").classList.toggle("activo", tab === "libros");
+$("tabVistaEtiquetas").classList.toggle("activo", tab === "etiquetas");
+$("tabVistaDeseos").classList.toggle("activo", tab === "deseos");
+$("seccionLibros").hidden = tab === "etiquetas";
+$("seccionEtiquetas").hidden = tab !== "etiquetas";
+
+if (tab === "deseos") {
+etiquetaFiltro = null;
+$("filtro").value = "Por leer";
+pintar();
+} else if (tab === "libros") {
+if ($("filtro").value === "Por leer" && !etiquetaFiltro) $("filtro").value = "";
+pintar();
+} else {
+pintarEtiquetas();
+}
+}
+
+function pintarEtiquetas() {
+const todas = obtenerTodasEtiquetas();
+$("tabVistaEtiquetas").textContent = `Etiquetas (${todas.length})`;
+const q = normalizar($("buscarEtiqueta").value);
+const visibles = todas.filter(e => normalizar(e.nombre).includes(q));
+
+$("etiquetasVacio").hidden = todas.length > 0;
+$("listaEtiquetas").hidden = todas.length === 0;
+if (!todas.length) return;
+
+$("listaEtiquetas").replaceChildren(...visibles.map(et => {
+const card = crear("div", "", "etiq-card");
+card.style.borderTopColor = et.color;
+const head = crear("div", "", "etiq-card-head");
+head.append(
+crear("span", et.nombre, "etiq-card-nom"),
+crear("span", `${et.n} ${et.n === 1 ? "libro" : "libros"}`, "etiq-card-cnt")
+);
+const acc = crear("div", "", "etiq-card-acc");
+const btnVer = crear("button", "Ver libros", "principal");
+btnVer.type = "button";
+btnVer.onclick = () => {
+etiquetaFiltro = et.nombre;
+$("filtro").value = "";
+cambiarTabPrincipal("libros");
+};
+const btnEd = crear("button", "Editar", "");
+btnEd.type = "button";
+btnEd.onclick = () => abrirModalEtiqueta(et);
+
+const btnDel = crear("button", "✕", "peligro");
+btnDel.type = "button";
+btnDel.style.flex = "0 0 auto";
+btnDel.title = "Eliminar etiqueta";
+btnDel.onclick = intentar(async () => {
+if (!confirm(`¿Eliminar la etiqueta "${et.nombre}"? (No borra tus libros, solo quita la etiqueta).`)) return;
+const k = normalizar(et.nombre);
+guardarEtiquetasLocal(leerEtiquetasGuardadas().filter(x => normalizar(x.nombre) !== k));
+const afectados = libros.filter(l => parsearEtiquetas(l.etiquetas).some(t => normalizar(t) === k));
+for (const l of afectados) {
+const nuevas = parsearEtiquetas(l.etiquetas).filter(t => normalizar(t) !== k).join(", ") || null;
+revisar(await db.from("libros").update({ etiquetas: nuevas }).eq("id", l.id));
+l.etiquetas = nuevas;
+}
+if (etiquetaFiltro && normalizar(etiquetaFiltro) === k) etiquetaFiltro = null;
+pintarEtiquetas();
+pintar();
+});
+
+acc.append(btnVer, btnEd, btnDel);
+card.append(head, acc);
+return card;
+}));
+}
+
+function pintarColoresEtiqueta() {
+$("coloresEtiqueta").replaceChildren(...paletaEtiquetas.map(c => {
+const b = crear("button", "", "color-opt" + (colorEtiquetaSel === c ? " activo" : ""));
+b.type = "button";
+b.style.background = c;
+b.onclick = () => { colorEtiquetaSel = c; pintarColoresEtiqueta(); };
+return b;
+}));
+}
+
+function pintarLibrosModalEtiqueta() {
+const q = normalizar($("filtrarLibrosEtiqueta").value);
+const filtrados = libros.filter(l => normalizar(`${l.titulo} ${l.autor || ""}`).includes(q)).slice(0, 60);
+$("etiqLibrosLista").replaceChildren(...filtrados.map(l => {
+const lbl = crear("label", "", "etiq-libro-chk");
+const chk = document.createElement("input");
+chk.type = "checkbox";
+chk.checked = seleccionLibrosEtiqueta.has(l.id);
+chk.onchange = () => {
+if (chk.checked) seleccionLibrosEtiqueta.add(l.id);
+else seleccionLibrosEtiqueta.delete(l.id);
+};
+const span = crear("span", l.autor ? `${l.titulo} — ${l.autor}` : l.titulo);
+lbl.append(chk, span);
+return lbl;
+}));
+}
+
+function abrirModalEtiqueta(et = null) {
+etiquetaEditando = et;
+$("tituloModalEtiqueta").textContent = et ? "Editar etiqueta" : "Nueva etiqueta";
+$("nombreEtiquetaInput").value = et?.nombre || "";
+colorEtiquetaSel = et?.color || paletaEtiquetas[0];
+$("filtrarLibrosEtiqueta").value = "";
+seleccionLibrosEtiqueta = new Set();
+if (et) {
+const k = normalizar(et.nombre);
+libros.forEach(l => {
+if (parsearEtiquetas(l.etiquetas).some(t => normalizar(t) === k)) seleccionLibrosEtiqueta.add(l.id);
+});
+}
+pintarColoresEtiqueta();
+pintarLibrosModalEtiqueta();
+$("ventanaEtiqueta").showModal();
+setTimeout(() => $("nombreEtiquetaInput").focus(), 40);
+}
+
+function pintarSugerenciasEtiquetasForm() {
+const todas = obtenerTodasEtiquetas();
+$("etiqSugeridasForm").replaceChildren(...todas.slice(0, 12).map(et => {
+const b = crear("button", `+ ${et.nombre}`, "etiq-chip-btn");
+b.type = "button";
+b.onclick = () => {
+const actuales = parsearEtiquetas(form.elements.etiquetas.value);
+if (!actuales.some(x => normalizar(x) === normalizar(et.nombre))) {
+actuales.push(et.nombre);
+form.elements.etiquetas.value = actuales.join(", ");
+}
+};
+return b;
+}));
+}
+
+$("tabVistaLibros").onclick = () => cambiarTabPrincipal("libros");
+$("tabVistaEtiquetas").onclick = () => cambiarTabPrincipal("etiquetas");
+$("tabVistaDeseos").onclick = () => cambiarTabPrincipal("deseos");
+$("buscarEtiqueta").oninput = pintarEtiquetas;
+$("nuevaEtiquetaBtn").onclick = $("crearEtiquetaLink").onclick = () => abrirModalEtiqueta(null);
+$("volverEtiqueta").onclick = $("cancelarEtiqueta").onclick = () => $("ventanaEtiqueta").close();
+$("filtrarLibrosEtiqueta").oninput = pintarLibrosModalEtiqueta;
+$("quitarFiltroEtiqueta").onclick = () => { etiquetaFiltro = null; pintar(); };
+
+$("guardarEtiquetaBtn").onclick = intentar(async () => {
+const nombre = $("nombreEtiquetaInput").value.trim().replace(/,/g, "");
+if (!nombre) throw new Error("Escribe un nombre para la etiqueta.");
+
+const btn = $("guardarEtiquetaBtn");
+btn.disabled = true;
+btn.textContent = "Guardando...";
+try {
+const kNuevo = normalizar(nombre);
+const kViejo = etiquetaEditando ? normalizar(etiquetaEditando.nombre) : null;
+
+const guardadas = leerEtiquetasGuardadas().filter(x => {
+const kx = normalizar(x.nombre);
+return kx !== kNuevo && kx !== kViejo;
+});
+guardadas.push({ nombre, color: colorEtiquetaSel });
+guardarEtiquetasLocal(guardadas);
+
+// Actualizar libros cuya asignación cambió
+for (const l of libros) {
+const lista = parsearEtiquetas(l.etiquetas);
+const tenia = lista.some(t => normalizar(t) === (kViejo || kNuevo));
+const quiere = seleccionLibrosEtiqueta.has(l.id);
+if (!tenia && !quiere) continue;
+
+let nuevaLista = lista.filter(t => normalizar(t) !== kNuevo && normalizar(t) !== kViejo);
+if (quiere) nuevaLista.push(nombre);
+const texto = nuevaLista.join(", ") || null;
+if (texto !== (l.etiquetas || null)) {
+revisar(await db.from("libros").update({ etiquetas: texto }).eq("id", l.id));
+l.etiquetas = texto;
+}
+}
+
+$("ventanaEtiqueta").close();
+pintarEtiquetas();
+pintar();
+} finally {
+btn.disabled = false;
+btn.textContent = "Guardar etiqueta";
+}
+});
+// --- Fin Sistema de Etiquetas ---
 
 // --- Administrador de Metadatos ---
 const mapaGenerosES = {
@@ -1223,6 +1587,7 @@ if (parte.length < 1000) break;
 }
 libros = todos;
 pintar();
+pintarEtiquetas();
 pintarSuscripcion();
 }
 
@@ -1236,8 +1601,20 @@ return el;
 function pintar() {
 const q = normalizar($("buscar").value), estado = $("filtro").value;
 $("limpiarBuscar").hidden = !$("buscar").value;
-const filtrados = libros.filter(l => (!estado || l.estado === estado) &&
-normalizar([l.titulo,l.autor,l.isbn,l.editorial,l.genero,l.ubicacion,l.fecha_lectura].join(" ")).includes(q));
+
+if (etiquetaFiltro) {
+$("bannerEtiquetaTexto").textContent = `🏷️ Etiqueta: ${etiquetaFiltro}`;
+$("bannerEtiquetaActiva").hidden = false;
+} else {
+$("bannerEtiquetaActiva").hidden = true;
+}
+
+const kEtiq = etiquetaFiltro ? normalizar(etiquetaFiltro) : null;
+const filtrados = libros.filter(l =>
+(!estado || l.estado === estado) &&
+(!kEtiq || parsearEtiquetas(l.etiquetas).some(t => normalizar(t) === kEtiq)) &&
+normalizar([l.titulo,l.autor,l.isbn,l.editorial,l.genero,l.ubicacion,l.fecha_lectura,l.etiquetas].join(" ")).includes(q)
+);
 const visibles = ordenarLista(filtrados);
 $("total").textContent = `${visibles.length} de ${libros.length} libros`;
 $("lista").replaceChildren(...visibles.map(l => {
@@ -1289,7 +1666,11 @@ cambiarModoAgregar("isbn");
 if (libro) {
 campos.forEach(c => form.elements[c].value = libro[c] ?? "");
 form.elements.fecha_lectura.value = libro.fecha_lectura || "";
+form.elements.etiquetas.value = libro.etiquetas || "";
+} else if (etiquetaFiltro) {
+form.elements.etiquetas.value = etiquetaFiltro;
 }
+pintarSugerenciasEtiquetasForm();
 $("tituloVentana").textContent = libro ? "Editar libro" : "Agregar libro";
 $("eliminar").hidden = !libro;
 $("compartirLibro").hidden = !libro;
@@ -2799,6 +3180,8 @@ const datos = {};
 campos.forEach(c => datos[c] = form.elements[c].value.trim() || null);
 const fechaLectura = form.elements.fecha_lectura.value.trim() || null;
 if (fechaLectura || (actual && "fecha_lectura" in actual)) datos.fecha_lectura = fechaLectura;
+const etiqTexto = parsearEtiquetas(form.elements.etiquetas.value).join(", ") || null;
+if (etiqTexto || (actual && "etiquetas" in actual)) datos.etiquetas = etiqTexto;
 if (!datos.titulo) throw new Error("Falta el título.");
 if (datos.anio) datos.anio = Number(datos.anio);
 if (archivo) {
