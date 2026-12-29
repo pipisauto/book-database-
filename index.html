@@ -305,7 +305,6 @@ img.det-tapa{padding:0}
 <button type="button" id="estanteBtn" class="menu-item">📷 Escanear estante</button>
 <button type="button" id="descubrirBtn" class="menu-item">✨ Descubrir</button>
 <div class="menu-sep"></div>
-<button type="button" id="importarBtn" class="menu-item">📥 Importar CSV (CLZ)</button>
 <button type="button" id="buscarCaratulasBtn" class="menu-item">🖼️ Buscar carátulas</button>
 <button type="button" id="metadatosBtn" class="menu-item">🛠️ Metadatos</button>
 <button type="button" id="ajustesBtn" class="menu-item">⚙️ Ajustes</button>
@@ -508,6 +507,22 @@ Mis libros
 <option value="en">Solo Inglés</option>
 </select>
 </div>
+
+<button type="button" class="ajuste-row" id="importarBtn">
+<div class="ajuste-lbl">
+<b>Importar biblioteca</b>
+<small id="ajusteImportResumen">Desde CLZ Books u otro archivo compatible</small>
+</div>
+<svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+
+<button type="button" class="ajuste-row" id="exportarBtn">
+<div class="ajuste-lbl">
+<b>Exportar librería (CSV)</b>
+<small id="ajusteExportResumen">Descargar copia de seguridad</small>
+</div>
+<svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
 
 <button type="button" class="ajuste-row" id="ajusteSuscripcionBtn">
 <div class="ajuste-lbl">
@@ -750,7 +765,7 @@ Mis libros
 <ul class="sub-lista">
 <li>Libros ilimitados en la nube (Plan Gratuito: hasta 50 libros).</li>
 <li>Escáner de estantes con IA y recomendaciones personalizadas.</li>
-<li>Importación masiva desde CLZ Books (CSV) y descarga automática de carátulas.</li>
+<li>Importación masiva desde CLZ Books y descarga automática de carátulas.</li>
 <li>Sincronización multiplataforma (Web y Android).</li>
 </ul>
 </div>
@@ -899,7 +914,7 @@ try { await fn(e); } catch (err) { alert("Error: " + (err.message || err)); }
 };
 const normalizar = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
-// --- Ajustes (Tema, Amazon, Idioma, Gemini Key) ---
+// --- Ajustes (Tema, Amazon, Idioma, Importar/Exportar, Gemini Key) ---
 function aplicarTema(tema) {
 const t = ["auto", "light", "dark"].includes(tema) ? tema : "auto";
 if (t === "auto") document.documentElement.removeAttribute("data-theme");
@@ -917,6 +932,7 @@ try { localStorage.setItem("rovi_amazon_dom", amazonDominio); } catch {}
 
 function actualizarResumenAjustes() {
 $("ajusteSubResumen").textContent = esPro() ? "Suscrito (Pro)" : `Plan Gratuito (${libros.length}/${LIMITE_GRATIS})`;
+$("ajusteExportResumen").textContent = `Descargar copia de seguridad (${libros.length} libros)`;
 let k = "";
 try { k = localStorage.getItem("rovi_gemini_key") || ""; } catch {}
 $("ajusteGeminiResumen").textContent = k ? `Configurada (••••${k.slice(-4)})` : "No configurada";
@@ -3079,7 +3095,7 @@ btn.textContent = "🖼️ Buscar carátulas";
 });
 // --- Fin buscador automático de carátulas ---
 
-// --- Importador CSV compatible con CLZ Books ---
+// --- Importador y Exportador de biblioteca (CLZ Books / CSV) ---
 function mapearEstado(valor, prestado) {
 if (prestado && String(prestado).trim() && !/^(no|false|0)$/i.test(String(prestado).trim())) return "Prestado";
 const v = String(valor || "").toLowerCase().trim();
@@ -3125,7 +3141,36 @@ caratula: caratulaValida
 };
 }
 
-$("importarBtn").onclick = () => { cerrarMenu(); $("csvFile").click(); };
+$("importarBtn").onclick = () => { $("csvFile").click(); };
+
+$("exportarBtn").onclick = () => {
+if (!libros.length) return alert("Tu biblioteca está vacía, no hay libros para exportar.");
+const filas = libros.map(l => ({
+"Título": l.titulo || "",
+"Autor": l.autor || "",
+"ISBN": l.isbn || "",
+"Editorial": l.editorial || "",
+"Año": l.anio || "",
+"Género": l.genero || "",
+"Ubicación": l.ubicacion || "",
+"Estado": l.estado || "",
+"Fecha de lectura": l.fecha_lectura || "",
+"Etiquetas": l.etiquetas || "",
+"Notas": l.notas || "",
+"Carátula": l.caratula || ""
+}));
+const csv = "\uFEFF" + Papa.unparse(filas);
+const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+const fecha = new Date().toISOString().slice(0, 10);
+a.href = url;
+a.download = `rovi-books-${fecha}.csv`;
+document.body.append(a);
+a.click();
+a.remove();
+setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 $("csvFile").onchange = intentar(async e => {
 const file = e.target.files[0];
@@ -3137,30 +3182,33 @@ Papa.parse(file, { header: true, skipEmptyLines: true, complete: resolve, error:
 });
 
 const registros = parsed.data.map(convertirFilaCLZ).filter(Boolean);
-if (!registros.length) throw new Error("No encontré libros válidos. Revisa que el CSV tenga una columna 'Title' o 'Título'.");
+if (!registros.length) throw new Error("No encontré libros válidos. Revisa que el archivo tenga una columna 'Title' o 'Título'.");
 if (!verificarLimite(registros.length)) return;
 
-if (!confirm(`Se encontraron ${registros.length} libros en el CSV.\n¿Quieres importarlos a tu biblioteca?`)) return;
+if (!confirm(`Se encontraron ${registros.length} libros en el archivo.\n¿Quieres importarlos a tu biblioteca?`)) return;
 
 const btn = $("importarBtn");
-const textoOriginal = btn.textContent;
+const sub = $("ajusteImportResumen");
+const textoOriginal = sub.textContent;
 btn.disabled = true;
 ultimoLoteIds = [];
 
 try {
 const lote = 100;
 for (let i = 0; i < registros.length; i += lote) {
-btn.textContent = `Importando ${Math.min(i + lote, registros.length)}/${registros.length}...`;
+sub.textContent = `Importando ${Math.min(i + lote, registros.length)}/${registros.length}...`;
 const insertados = revisar(await db.from("libros").insert(registros.slice(i, i + lote)).select("id"));
 ultimoLoteIds.push(...insertados.map(x => x.id));
 }
 await cargar();
+actualizarResumenAjustes();
 $("deshacerBtn").textContent = `↩️ Deshacer importación (${ultimoLoteIds.length})`;
 $("deshacerBtn").hidden = !ultimoLoteIds.length;
+$("ventanaAjustes").close();
 alert(`¡Listo! Se importaron ${registros.length} libros correctamente.`);
 } finally {
 btn.disabled = false;
-btn.textContent = textoOriginal;
+sub.textContent = textoOriginal;
 }
 });
 
@@ -3184,7 +3232,7 @@ ultimoLoteIds = [];
 $("deshacerBtn").hidden = true;
 alert("Biblioteca vaciada correctamente.");
 });
-// --- Fin importador y borrado ---
+// --- Fin importador, exportador y borrado ---
 
 // --- Autenticación (Entrar, Registro, Recuperar clave) ---
 $("tabEntrar").onclick = () => cambiarModoAuth("entrar");
