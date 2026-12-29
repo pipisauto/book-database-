@@ -9,7 +9,8 @@
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
 :root{--fondo:#f3f5f2;--caja:#fff;--texto:#1d2b26;--suave:#66756f;--linea:#d5ddd8;--color:#17614a}
-@media(prefers-color-scheme:dark){:root{--fondo:#121a17;--caja:#1c2723;--texto:#e8efeb;--suave:#9dada6;--linea:#33433c;--color:#2f8f70}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#121a17;--caja:#1c2723;--texto:#e8efeb;--suave:#9dada6;--linea:#33433c;--color:#2f8f70}}
+:root[data-theme="dark"]{--fondo:#121a17;--caja:#1c2723;--texto:#e8efeb;--suave:#9dada6;--linea:#33433c;--color:#2f8f70}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fondo);color:var(--texto);font:16px system-ui,sans-serif}
@@ -24,6 +25,17 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .logo-texto{display:flex;flex-direction:column;line-height:1.05}
 .logo-marca{font-size:22px;font-weight:800;letter-spacing:.12em;color:var(--texto)}
 .logo-sub{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--color);margin-top:2px}
+/* Lista de Ajustes */
+.ajustes-lista{background:var(--caja);border:1px solid var(--linea);border-radius:12px;overflow:hidden;margin:10px 0}
+.ajuste-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--linea);background:transparent;width:100%;text-align:left;color:var(--texto)}
+.ajuste-row:last-child{border-bottom:0}
+button.ajuste-row{border-left:0;border-right:0;border-top:0;border-radius:0}
+button.ajuste-row:hover{background:var(--fondo)}
+.ajuste-lbl{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ajuste-lbl b{font-size:15px;font-weight:600}
+.ajuste-lbl small{font-size:12px;color:var(--suave)}
+.ajuste-ctrl{width:auto;min-width:140px;padding:7px 10px;font-size:14px;border-radius:8px;flex-shrink:0}
+.ajuste-chev{width:18px;height:18px;stroke:var(--suave);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 /* Pestañas principales (Libros / Etiquetas / Lista de deseos) */
 .app-tabs{display:flex;gap:18px;border-bottom:1px solid var(--linea);margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
 .app-tabs::-webkit-scrollbar{display:none}
@@ -296,6 +308,7 @@ img.det-tapa{padding:0}
 <button type="button" id="importarBtn" class="menu-item">📥 Importar CSV (CLZ)</button>
 <button type="button" id="buscarCaratulasBtn" class="menu-item">🖼️ Buscar carátulas</button>
 <button type="button" id="metadatosBtn" class="menu-item">🛠️ Metadatos</button>
+<button type="button" id="ajustesBtn" class="menu-item">⚙️ Ajustes</button>
 <div class="menu-sep"></div>
 <button type="button" id="deshacerBtn" class="menu-item peligro" hidden>↩️ Deshacer importación</button>
 <button type="button" id="vaciarBtn" class="menu-item peligro">🗑️ Vaciar biblioteca</button>
@@ -399,12 +412,10 @@ img.det-tapa{padding:0}
 
 <div id="etiquetasVacio" class="etiq-vacio" hidden>
 <svg viewBox="0 0 320 205" aria-hidden="true">
-<!-- Estante cálido de madera con soporte -->
 <rect x="22" y="122" width="276" height="11" rx="5.5" fill="#c9a882"/>
 <rect x="22" y="129" width="276" height="4" rx="2" fill="#a88660"/>
 <path d="M56 133 L64 148 L72 133 Z" fill="#9a7a56"/>
 <path d="M248 133 L256 148 L264 133 Z" fill="#9a7a56"/>
-<!-- Grupo 1: Libros izquierda (tonos verde y terracota) -->
 <rect x="44" y="40" width="22" height="82" rx="4" fill="#17614a"/>
 <rect x="44" y="54" width="22" height="6" fill="#2f8f70"/>
 <rect x="44" y="106" width="22" height="5" fill="#0f4534"/>
@@ -412,35 +423,29 @@ img.det-tapa{padding:0}
 <rect x="75" y="46" width="13" height="16" rx="2.5" fill="#f7dfd6"/>
 <rect x="69" y="108" width="25" height="5" fill="#b85a3c"/>
 <rect x="97" y="48" width="20" height="74" rx="4" fill="#e9b44c" transform="rotate(-7 107 122)"/>
-<!-- Grupo 2: Libros centro -->
 <rect x="144" y="52" width="21" height="70" rx="4" fill="#2b6cb0"/>
 <rect x="144" y="65" width="21" height="5" fill="#63b3ed"/>
 <rect x="168" y="42" width="24" height="80" rx="4" fill="#319795"/>
 <rect x="174" y="60" width="12" height="18" rx="2" fill="#b2f5ea"/>
-<!-- Grupo 3: Libros derecha + pequeña planta -->
 <rect x="214" y="34" width="23" height="88" rx="4" fill="#805ad5"/>
 <rect x="214" y="48" width="23" height="6" fill="#b794f4"/>
 <rect x="240" y="50" width="21" height="72" rx="4" fill="#2f8f70"/>
 <rect x="240" y="106" width="21" height="5" fill="#17614a"/>
-<!-- Hilos colgantes -->
 <line x1="78" y1="122" x2="78" y2="158" stroke="#9dada6" stroke-width="2" stroke-dasharray="3 2"/>
 <line x1="168" y1="122" x2="168" y2="158" stroke="#9dada6" stroke-width="2" stroke-dasharray="3 2"/>
 <line x1="238" y1="122" x2="238" y2="158" stroke="#9dada6" stroke-width="2" stroke-dasharray="3 2"/>
-<!-- Etiqueta 1 -->
 <g transform="translate(42,156)">
 <rect width="72" height="32" rx="7" fill="#ffffff" stroke="#d5ddd8" stroke-width="1.5"/>
 <path d="M0 7 Q0 0 7 0 L65 0 Q72 0 72 7 L72 10 L0 10 Z" fill="#d97757"/>
 <circle cx="36" cy="5" r="2.5" fill="#ffffff"/>
 <text x="36" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2b26" font-family="system-ui,sans-serif">Clásicos</text>
 </g>
-<!-- Etiqueta 2 -->
 <g transform="translate(132,156)">
 <rect width="72" height="32" rx="7" fill="#ffffff" stroke="#d5ddd8" stroke-width="1.5"/>
 <path d="M0 7 Q0 0 7 0 L65 0 Q72 0 72 7 L72 10 L0 10 Z" fill="#319795"/>
 <circle cx="36" cy="5" r="2.5" fill="#ffffff"/>
 <text x="36" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2b26" font-family="system-ui,sans-serif">Viajes</text>
 </g>
-<!-- Etiqueta 3 -->
 <g transform="translate(202,156)">
 <rect width="72" height="32" rx="7" fill="#ffffff" stroke="#d5ddd8" stroke-width="1.5"/>
 <path d="M0 7 Q0 0 7 0 L65 0 Q72 0 72 7 L72 10 L0 10 Z" fill="#805ad5"/>
@@ -455,6 +460,72 @@ img.det-tapa{padding:0}
 <div id="listaEtiquetas" class="etiq-grid"></div>
 </div>
 </main>
+
+<!-- Modal Ajustes -->
+<dialog id="ventanaAjustes">
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverAjustes">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Mis libros
+</button>
+</div>
+<h2 style="margin-top:0">Ajustes</h2>
+
+<div class="ajustes-lista">
+<div class="ajuste-row">
+<div class="ajuste-lbl">
+<b>Tema</b>
+<small>Apariencia de la aplicación</small>
+</div>
+<select id="ajusteTema" class="ajuste-ctrl" aria-label="Tema">
+<option value="auto">Automático</option>
+<option value="light">Claro</option>
+<option value="dark">Oscuro</option>
+</select>
+</div>
+
+<div class="ajuste-row">
+<div class="ajuste-lbl">
+<b>Tienda de Amazon</b>
+<small>Para enlaces de compra / Kindle</small>
+</div>
+<select id="ajusteAmazon" class="ajuste-ctrl" aria-label="Tienda de Amazon">
+<option value="amazon.com">Amazon.com</option>
+<option value="amazon.es">Amazon.es</option>
+<option value="amazon.com.mx">Amazon.com.mx</option>
+<option value="amazon.co.uk">Amazon.co.uk</option>
+</select>
+</div>
+
+<div class="ajuste-row">
+<div class="ajuste-lbl">
+<b>Idioma en Descubrir</b>
+<small>Idioma de recomendaciones y superventas</small>
+</div>
+<select id="ajusteIdiomaDesc" class="ajuste-ctrl" aria-label="Idioma en Descubrir">
+<option value="mix">Español e Inglés</option>
+<option value="es">Solo Español</option>
+<option value="en">Solo Inglés</option>
+</select>
+</div>
+
+<button type="button" class="ajuste-row" id="ajusteSuscripcionBtn">
+<div class="ajuste-lbl">
+<b>Ajustes de suscripción</b>
+<small id="ajusteSubResumen">Plan Gratuito</small>
+</div>
+<svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+
+<button type="button" class="ajuste-row" id="ajusteGeminiBtn">
+<div class="ajuste-lbl">
+<b>Clave API de Gemini (IA)</b>
+<small id="ajusteGeminiResumen">No configurada</small>
+</div>
+<svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+</div>
+</dialog>
 
 <!-- Modal Crear / Editar Etiqueta -->
 <dialog id="ventanaEtiqueta">
@@ -803,7 +874,6 @@ const SUPABASE_URL = "https://awpkekvynaaizaiwerpq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1L163boNZjc47d-W7OQuoA_el-N6q8d";
 const LIMITE_GRATIS = 50;
 const URL_PAGO_PRO = "";
-const AMAZON_DOMINIO = "amazon.com";
 const AMAZON_TAG = "";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -816,6 +886,7 @@ let buscandoCaratulas = false, cancelarBusqueda = false;
 let completandoMeta = false, cancelarMeta = false, cambiosMetaPendientes = [];
 let archivoEstante = null, detectadosEstante = [];
 let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "vendidos", catActiva = "fiction", idiomaDescubrir = "mix";
+let amazonDominio = "amazon.com";
 let suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
 let detalleActual = null, btnTarjetaActual = null;
 let vistaPrincipal = "libros", etiquetaFiltro = null, etiquetaEditando = null, colorEtiquetaSel = "#17614a";
@@ -828,13 +899,63 @@ try { await fn(e); } catch (err) { alert("Error: " + (err.message || err)); }
 };
 const normalizar = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
+// --- Ajustes (Tema, Amazon, Idioma, Gemini Key) ---
+function aplicarTema(tema) {
+const t = ["auto", "light", "dark"].includes(tema) ? tema : "auto";
+if (t === "auto") document.documentElement.removeAttribute("data-theme");
+else document.documentElement.setAttribute("data-theme", t);
+$("ajusteTema").value = t;
+try { localStorage.setItem("rovi_tema", t); } catch {}
+}
+
+function aplicarAmazonDominio(dom) {
+const validos = ["amazon.com", "amazon.es", "amazon.com.mx", "amazon.co.uk"];
+amazonDominio = validos.includes(dom) ? dom : "amazon.com";
+$("ajusteAmazon").value = amazonDominio;
+try { localStorage.setItem("rovi_amazon_dom", amazonDominio); } catch {}
+}
+
+function actualizarResumenAjustes() {
+$("ajusteSubResumen").textContent = esPro() ? "Suscrito (Pro)" : `Plan Gratuito (${libros.length}/${LIMITE_GRATIS})`;
+let k = "";
+try { k = localStorage.getItem("rovi_gemini_key") || ""; } catch {}
+$("ajusteGeminiResumen").textContent = k ? `Configurada (••••${k.slice(-4)})` : "No configurada";
+$("ajusteIdiomaDesc").value = idiomaDescubrir;
+}
+
+$("ajustesBtn").onclick = () => {
+cerrarMenu();
+actualizarResumenAjustes();
+$("ventanaAjustes").showModal();
+};
+$("volverAjustes").onclick = () => $("ventanaAjustes").close();
+$("ajusteTema").onchange = e => aplicarTema(e.target.value);
+$("ajusteAmazon").onchange = e => aplicarAmazonDominio(e.target.value);
+$("ajusteIdiomaDesc").onchange = e => aplicarIdiomaDescubrir(e.target.value);
+$("ajusteSuscripcionBtn").onclick = () => {
+$("ventanaAjustes").close();
+abrirModalSuscripcion();
+};
+$("ajusteGeminiBtn").onclick = () => {
+let actualKey = "";
+try { actualKey = localStorage.getItem("rovi_gemini_key") || ""; } catch {}
+const nueva = prompt("Ingresa tu clave API de Gemini (déjala vacía para borrarla):", actualKey);
+if (nueva === null) return;
+try {
+if (nueva.trim()) localStorage.setItem("rovi_gemini_key", nueva.trim());
+else localStorage.removeItem("rovi_gemini_key");
+} catch {}
+actualizarResumenAjustes();
+};
+// --- Fin Ajustes ---
+
 function abrirEnAmazon(libro) {
 const isbn = String(libro?.isbn || "").replace(/[^0-9Xx]/g, "");
 const q = isbn || [libro?.titulo, libro?.autor].filter(Boolean).join(" ").trim();
 if (!q) return;
 const params = new URLSearchParams({ k: q });
 if (AMAZON_TAG) params.set("tag", AMAZON_TAG);
-window.open(`https://www.${AMAZON_DOMINIO}/s?${params.toString()}`, "_blank", "noopener");
+window.open(`https://www.${amazonDominio}/s?${params.toString()}`, "_blank", "noopener");
 }
 
 function abrirEnGoodreads(libro) {
@@ -1040,7 +1161,6 @@ return kx !== kNuevo && kx !== kViejo;
 guardadas.push({ nombre, color: colorEtiquetaSel });
 guardarEtiquetasLocal(guardadas);
 
-// Actualizar libros cuya asignación cambió
 for (const l of libros) {
 const lista = parsearEtiquetas(l.etiquetas);
 const tenia = lista.some(t => normalizar(t) === (kViejo || kNuevo));
@@ -1528,6 +1648,7 @@ try { localStorage.setItem("rovi_orden", orden); } catch {}
 function aplicarIdiomaDescubrir(lang) {
 idiomaDescubrir = ["mix", "es", "en"].includes(lang) ? lang : "mix";
 $("idiomaDescubrir").value = idiomaDescubrir;
+$("ajusteIdiomaDesc").value = idiomaDescubrir;
 try { localStorage.setItem("rovi_desc_lang", idiomaDescubrir); } catch {}
 }
 
@@ -1559,6 +1680,8 @@ $("recuperar").hidden = false;
 });
 
 async function iniciar() {
+try { aplicarTema(localStorage.getItem("rovi_tema") || "auto"); } catch { aplicarTema("auto"); }
+try { aplicarAmazonDominio(localStorage.getItem("rovi_amazon_dom") || "amazon.com"); } catch { aplicarAmazonDominio("amazon.com"); }
 try { aplicarVista(localStorage.getItem("rovi_vista") || "auto"); } catch { aplicarVista("auto"); }
 try { aplicarOrden(localStorage.getItem("rovi_orden") || "titulo-asc"); } catch { aplicarOrden("titulo-asc"); }
 try { aplicarIdiomaDescubrir(localStorage.getItem("rovi_desc_lang") || "mix"); } catch { aplicarIdiomaDescubrir("mix"); }
