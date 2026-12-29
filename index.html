@@ -9,8 +9,11 @@
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
 :root{--fondo:#f3f5f2;--caja:#fff;--texto:#1d2b26;--suave:#66756f;--linea:#d5ddd8;--color:#17614a}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#121a17;--caja:#1c2723;--texto:#e8efeb;--suave:#9dada6;--linea:#33433c;--color:#2f8f70}}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--fondo:#121a17;--caja:#1c2723;--texto:#e8efeb;--suave:#9dada6;--linea:#33433c;--color:#2f8f70}}
 :root[data-theme="dark"]{--fondo:#121a17;--caja:#1c2723;--texto:#e8efeb;--suave:#9dada6;--linea:#33433c;--color:#2f8f70}
+:root[data-theme="oled"]{--fondo:#000000;--caja:#0d0d0d;--texto:#f0f2f1;--suave:#8e9894;--linea:#222624;--color:#2f8f70}
+:root[data-theme="sepia"]{--fondo:#f4ecd8;--caja:#fbf6e9;--texto:#3b2f22;--suave:#786550;--linea:#dfd1b6;--color:#8c5828}
+:root[data-theme="ocean"]{--fondo:#0f172a;--caja:#1e293b;--texto:#e2e8f0;--suave:#94a3b8;--linea:#334155;--color:#38bdf8}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fondo);color:var(--texto);font:16px system-ui,sans-serif}
@@ -25,6 +28,22 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .logo-texto{display:flex;flex-direction:column;line-height:1.05}
 .logo-marca{font-size:22px;font-weight:800;letter-spacing:.12em;color:var(--texto)}
 .logo-sub{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--color);margin-top:2px}
+/* Estilos de presentación */
+:root[data-estilo="compacto"] header,:root[data-estilo="compacto"] main{padding:10px 12px}
+:root[data-estilo="compacto"] #lista{gap:10px;margin-top:10px}
+:root[data-estilo="compacto"] .libro b{font-size:13px;margin-top:4px}
+:root[data-estilo="compacto"] .libro small{font-size:11px}
+:root[data-estilo="compacto"] input,:root[data-estilo="compacto"] select,:root[data-estilo="compacto"] button{padding:8px 10px;font-size:14px}
+:root[data-estilo="tarjetas"] .libro{background:var(--caja);border:1px solid var(--linea);border-radius:12px;padding:8px;box-shadow:0 3px 10px rgba(0,0,0,.07)}
+:root[data-estilo="tarjetas"] .tapa{border-radius:8px}
+:root[data-estilo="minimal"] .tapa{border-radius:2px;box-shadow:none}
+:root[data-estilo="minimal"] input,:root[data-estilo="minimal"] select,:root[data-estilo="minimal"] button{border-radius:4px}
+:root[data-estilo="minimal"] .logo-ico{border-radius:4px;box-shadow:none}
+/* Ayuda */
+.ayuda-lista{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.ayuda-item{background:var(--caja);border:1px solid var(--linea);border-radius:10px;padding:12px 14px}
+.ayuda-item b{display:block;font-size:15px;margin-bottom:3px;color:var(--color)}
+.ayuda-item p{margin:0;font-size:13px;color:var(--suave);line-height:1.45}
 /* Pantalla Agregar libros */
 .agregar-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
 @media(min-width:640px){.agregar-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
@@ -317,9 +336,9 @@ img.det-tapa{padding:0}
 <button type="button" id="estanteBtn" class="menu-item">📷 Escanear estante</button>
 <button type="button" id="descubrirBtn" class="menu-item">✨ Descubrir</button>
 <div class="menu-sep"></div>
-<button type="button" id="buscarCaratulasBtn" class="menu-item">🖼️ Buscar carátulas</button>
 <button type="button" id="metadatosBtn" class="menu-item">🛠️ Metadatos</button>
 <button type="button" id="ajustesBtn" class="menu-item">⚙️ Ajustes</button>
+<button type="button" id="ayudaBtn" class="menu-item">❓ Ayuda</button>
 <div class="menu-sep"></div>
 <button type="button" id="deshacerBtn" class="menu-item peligro" hidden>↩️ Deshacer importación</button>
 <button type="button" id="vaciarBtn" class="menu-item peligro">🗑️ Vaciar biblioteca</button>
@@ -581,6 +600,47 @@ Mis libros
 </div>
 </main>
 
+<!-- Modal Ayuda -->
+<dialog id="ventanaAyuda">
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverAyuda">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Mis libros
+</button>
+</div>
+<h2 style="margin-top:0">❓ Guía rápida de ROVI Books</h2>
+<div class="ayuda-lista">
+<div class="ayuda-item">
+<b>+ Agregar libro</b>
+<p>Abre las 4 formas de sumar libros: buscar en línea, escanear código de barras (ISBN), fotografiar un estante con IA o escribir los datos a mano.</p>
+</div>
+<div class="ayuda-item">
+<b>📷 Escanear estante</b>
+<p>Toma una foto de los lomos de tus libros para que Gemini detecte varios títulos y autores de una sola vez.</p>
+</div>
+<div class="ayuda-item">
+<b>✨ Descubrir</b>
+<p>Explora superventas por categoría, recomendaciones personalizadas según tus lecturas y sugerencias con IA. Toca cualquier libro para ver su sinopsis, páginas, Goodreads o Amazon/Kindle.</p>
+</div>
+<div class="ayuda-item">
+<b>📚 Estantes y 🏷️ Etiquetas</b>
+<p>Organiza tus libros por su ubicación física en casa (Estantes) o agrúpalos por temas y colecciones (Etiquetas) desde las pestañas superiores.</p>
+</div>
+<div class="ayuda-item">
+<b>❤️ Lista de deseos</b>
+<p>Muestra rápidamente todos los libros marcados como "Por leer" o agregados desde Descubrir.</p>
+</div>
+<div class="ayuda-item">
+<b>🛠️ Metadatos</b>
+<p>Completa en lote editorial, año, género o ISBN faltantes, limpia nombres de autores y unifica valores repetidos.</p>
+</div>
+<div class="ayuda-item">
+<b>⚙️ Ajustes</b>
+<p>Personaliza el tema visual, el estilo de presentación, la tienda de Amazon, busca carátulas faltantes e importa o exporta tu biblioteca en CSV.</p>
+</div>
+</div>
+</dialog>
+
 <!-- Modal Crear / Editar Estante -->
 <dialog id="ventanaUbicacion">
 <div class="dialog-nav">
@@ -617,12 +677,28 @@ Mis libros
 <div class="ajuste-row">
 <div class="ajuste-lbl">
 <b>Tema</b>
-<small>Apariencia de la aplicación</small>
+<small>Colores y modo de pantalla</small>
 </div>
 <select id="ajusteTema" class="ajuste-ctrl" aria-label="Tema">
 <option value="auto">Automático</option>
 <option value="light">Claro</option>
 <option value="dark">Oscuro</option>
+<option value="oled">Negro OLED</option>
+<option value="sepia">Sepia (lectura)</option>
+<option value="ocean">Azul Noche</option>
+</select>
+</div>
+
+<div class="ajuste-row">
+<div class="ajuste-lbl">
+<b>Estilo de presentación</b>
+<small>Diseño de tarjetas y espaciado</small>
+</div>
+<select id="ajusteEstilo" class="ajuste-ctrl" aria-label="Estilo de presentación">
+<option value="estandar">Estándar</option>
+<option value="compacto">Compacto</option>
+<option value="tarjetas">Tarjetas</option>
+<option value="minimal">Minimalista</option>
 </select>
 </div>
 
@@ -651,6 +727,14 @@ Mis libros
 </select>
 </div>
 
+<button type="button" class="ajuste-row" id="buscarCaratulasBtn">
+<div class="ajuste-lbl">
+<b>Buscar carátulas</b>
+<small id="ajusteCaratulasResumen">Descargar portadas faltantes en 4 fuentes</small>
+</div>
+<svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+
 <button type="button" class="ajuste-row" id="importarBtn">
 <div class="ajuste-lbl">
 <b>Importar biblioteca</b>
@@ -661,7 +745,7 @@ Mis libros
 
 <button type="button" class="ajuste-row" id="exportarBtn">
 <div class="ajuste-lbl">
-<b>Exportar librería (CSV)</b>
+<b>Exportar biblioteca (CSV)</b>
 <small id="ajusteExportResumen">Descargar copia de seguridad</small>
 </div>
 <svg class="ajuste-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1072,6 +1156,10 @@ return await r.json();
 finally { clearTimeout(t); }
 }
 
+// --- Ayuda ---
+$("ayudaBtn").onclick = () => { cerrarMenu(); $("ventanaAyuda").showModal(); };
+$("volverAyuda").onclick = () => $("ventanaAyuda").close();
+
 // --- Pantalla Agregar libros ---
 function abrirVistaAgregar() {
 if (!verificarLimite(1)) return;
@@ -1110,13 +1198,23 @@ $("optAgregarEscaner").onclick = abrirEscanerEstante;
 $("optAgregarManual").onclick = () => abrir(null, "manual");
 // --- Fin Pantalla Agregar libros ---
 
-// --- Ajustes (Tema, Amazon, Idioma, Importar/Exportar, Gemini Key) ---
+// --- Ajustes (Tema, Estilo, Amazon, Idioma, Carátulas, Importar/Exportar, Gemini Key) ---
 function aplicarTema(tema) {
-const t = ["auto", "light", "dark"].includes(tema) ? tema : "auto";
+const validos = ["auto", "light", "dark", "oled", "sepia", "ocean"];
+const t = validos.includes(tema) ? tema : "auto";
 if (t === "auto") document.documentElement.removeAttribute("data-theme");
 else document.documentElement.setAttribute("data-theme", t);
 $("ajusteTema").value = t;
 try { localStorage.setItem("rovi_tema", t); } catch {}
+}
+
+function aplicarEstilo(estilo) {
+const validos = ["estandar", "compacto", "tarjetas", "minimal"];
+const es = validos.includes(estilo) ? estilo : "estandar";
+if (es === "estandar") document.documentElement.removeAttribute("data-estilo");
+else document.documentElement.setAttribute("data-estilo", es);
+$("ajusteEstilo").value = es;
+try { localStorage.setItem("rovi_estilo", es); } catch {}
 }
 
 function aplicarAmazonDominio(dom) {
@@ -1127,6 +1225,10 @@ try { localStorage.setItem("rovi_amazon_dom", amazonDominio); } catch {}
 }
 
 function actualizarResumenAjustes() {
+const sinTapa = libros.filter(l => !l.caratula).length;
+$("ajusteCaratulasResumen").textContent = buscandoCaratulas
+? "Búsqueda en curso (pulsa para detener)"
+: (sinTapa ? `${sinTapa} libros sin carátula · Buscar en 4 fuentes` : "Todos tus libros ya tienen carátula");
 $("ajusteSubResumen").textContent = esPro() ? "Suscrito (Pro)" : `Plan Gratuito (${libros.length}/${LIMITE_GRATIS})`;
 $("ajusteExportResumen").textContent = `Descargar copia de seguridad (${libros.length} libros)`;
 let k = "";
@@ -1142,6 +1244,7 @@ $("ventanaAjustes").showModal();
 };
 $("volverAjustes").onclick = () => $("ventanaAjustes").close();
 $("ajusteTema").onchange = e => aplicarTema(e.target.value);
+$("ajusteEstilo").onchange = e => aplicarEstilo(e.target.value);
 $("ajusteAmazon").onchange = e => aplicarAmazonDominio(e.target.value);
 $("ajusteIdiomaDesc").onchange = e => aplicarIdiomaDescubrir(e.target.value);
 $("ajusteSuscripcionBtn").onclick = () => {
@@ -2075,6 +2178,7 @@ $("recuperar").hidden = false;
 
 async function iniciar() {
 try { aplicarTema(localStorage.getItem("rovi_tema") || "auto"); } catch { aplicarTema("auto"); }
+try { aplicarEstilo(localStorage.getItem("rovi_estilo") || "estandar"); } catch { aplicarEstilo("estandar"); }
 try { aplicarAmazonDominio(localStorage.getItem("rovi_amazon_dom") || "amazon.com"); } catch { aplicarAmazonDominio("amazon.com"); }
 try { aplicarVista(localStorage.getItem("rovi_vista") || "auto"); } catch { aplicarVista("auto"); }
 try { aplicarOrden(localStorage.getItem("rovi_orden") || "titulo-asc"); } catch { aplicarOrden("titulo-asc"); }
@@ -3385,7 +3489,7 @@ $("deshacerBtn").hidden = !ultimoLoteIds.length;
 await cargar();
 $("ventanaEstante").close();
 cerrarVistaAgregar();
-alert(`¡Listo! Se agregaron ${elegidos.length} libros desde el estante.\nPuedes pulsar "Buscar carátulas" en el menú para descargar sus portadas automáticamente.`);
+alert(`¡Listo! Se agregaron ${elegidos.length} libros desde el estante.\nPuedes pulsar "Buscar carátulas" en Ajustes para descargar sus portadas automáticamente.`);
 } finally {
 btn.disabled = false;
 actualizarConteoEstante();
@@ -3480,17 +3584,16 @@ $("detenerProgresoBtn").textContent = "Deteniendo...";
 $("buscarCaratulasBtn").onclick = intentar(async () => {
 if (buscandoCaratulas) {
 cancelarBusqueda = true;
-$("buscarCaratulasBtn").textContent = "Deteniendo...";
+$("ajusteCaratulasResumen").textContent = "Deteniendo...";
 return;
 }
 const pendientes = libros.filter(l => !l.caratula);
 if (!pendientes.length) return alert("¡Todos tus libros ya tienen carátula!");
 if (!confirm(`Se buscarán carátulas para ${pendientes.length} libros (4 a la vez en Google Books, Open Library, Apple Books y Bookcover API).\nPuedes detenerlo en cualquier momento desde la barra superior.\n¿Empezar?`)) return;
 
-cerrarMenu();
+$("ventanaAjustes").close();
 buscandoCaratulas = true;
 cancelarBusqueda = false;
-const btn = $("buscarCaratulasBtn");
 $("barraProgreso").hidden = false;
 $("detenerProgresoBtn").disabled = false;
 $("detenerProgresoBtn").textContent = "Detener";
@@ -3518,9 +3621,7 @@ encontradas++;
 desdeUltimoPintado++;
 }
 }
-const txt = `🖼️ ${procesados}/${pendientes.length} revisados · ${encontradas} encontradas`;
-$("progresoTxt").textContent = txt;
-btn.textContent = `Buscando ${procesados}/${pendientes.length} (Detener)`;
+$("progresoTxt").textContent = `🖼️ ${procesados}/${pendientes.length} revisados · ${encontradas} encontradas`;
 }));
 
 if (desdeUltimoPintado >= 12) {
@@ -3536,7 +3637,7 @@ alert(cancelarBusqueda
 buscandoCaratulas = false;
 cancelarBusqueda = false;
 $("barraProgreso").hidden = true;
-btn.textContent = "🖼️ Buscar carátulas";
+actualizarResumenAjustes();
 try { await wakeLock?.release(); } catch {}
 }
 });
