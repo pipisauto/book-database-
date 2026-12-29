@@ -671,7 +671,7 @@ Mis libros
 </div>
 
 <div id="panelMetaCompletar">
-<div class="nota-api">Busca automáticamente en Google Books y Open Library para rellenar solo los campos vacíos que selecciones:</div>
+<div class="nota-api">Busca automáticamente en Google Books, Open Library, Apple Books y Bookcover API para rellenar solo los campos vacíos que selecciones:</div>
 <div class="meta-checks">
 <label class="meta-chk"><input type="checkbox" id="chkMetaEditorial" checked> Editorial</label>
 <label class="meta-chk"><input type="checkbox" id="chkMetaAnio" checked> Año</label>
@@ -1299,7 +1299,7 @@ $("tabMetaCorregir").onclick = () => cambiarTabMeta("corregir");
 $("unificarCampo").onchange = cargarOpcionesUnificar;
 $("unificarOrigen").onchange = () => { $("unificarDestino").value = $("unificarOrigen").value; };
 
-async function buscarMetadatosLibro(libro) {
+async function buscarMetadatosLibro(libro, pedirCaratula = false) {
 const res = { editorial: null, anio: null, genero: null, isbn: null, caratula: null };
 const isbnLimpio = String(libro.isbn || "").replace(/[^0-9Xx]/g, "");
 const qGoogle = isbnLimpio
@@ -1355,6 +1355,12 @@ if (!res.caratula && d.cover_i > 0) res.caratula = `https://covers.openlibrary.o
 }
 } catch {}
 }
+
+// Si se solicitó carátula y aún falta, probar Apple Books y Bookcover API
+if (pedirCaratula && !res.caratula) {
+const libroAux = { ...libro, isbn: libro.isbn || res.isbn };
+res.caratula = await buscarCaratulaFuentesExtra(libroAux);
+}
 return res;
 }
 
@@ -1389,7 +1395,7 @@ if (cancelarMeta) break;
 const libro = pendientes[i];
 btn.textContent = `Procesando ${i + 1}/${pendientes.length} (Detener)`;
 $("estadoMetaLote").textContent = `Consultando: ${libro.titulo}...`;
-const hallado = await buscarMetadatosLibro(libro);
+const hallado = await buscarMetadatosLibro(libro, pedir.caratula && !libro.caratula);
 const patch = {};
 for (const k of activos) {
 if (!libro[k] && hallado[k]) patch[k] = hallado[k];
@@ -2793,7 +2799,11 @@ if (!tapaUrl && tapa > 0) tapaUrl = `https://covers.openlibrary.org/b/id/${tapa}
 } catch {}
 }
 
-if (!encontrado) throw new Error("No encontré ese libro en Google Books ni en Open Library. Puedes escribir los datos a mano.");
+if (!tapaUrl) {
+tapaUrl = await buscarCaratulaFuentesExtra({ isbn, titulo: datos.titulo || form.elements.titulo.value, autor: datos.autor || form.elements.autor.value });
+}
+
+if (!encontrado && !tapaUrl) throw new Error("No encontré ese libro en Google Books ni en Open Library. Puedes escribir los datos a mano.");
 
 for (const c in datos)
 if (datos[c] && !form.elements[c].value) form.elements[c].value = datos[c];
@@ -3011,7 +3021,7 @@ actualizarConteoEstante();
 });
 // --- Fin escáner de estante ---
 
-// --- Buscador automático de carátulas (ISBN + Título/Autor) ---
+// --- Buscador automático de carátulas (Google Books + Open Library + Apple Books + Bookcover API) ---
 async function buscarEnGoogleBooks(consulta) {
 try {
 const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=1&q=" + encodeURIComponent(consulta));
@@ -3034,6 +3044,53 @@ return tapa > 0 ? `https://covers.openlibrary.org/b/id/${tapa}-L.jpg` : null;
 } catch { return null; }
 }
 
+async function buscarEnAppleBooks({ isbn, titulo, autor }) {
+try {
+let url = null;
+if (isbn) {
+const r = await fetch("https://itunes.apple.com/lookup?isbn=" + encodeURIComponent(isbn));
+if (r.ok) url = (await r.json()).results?.[0]?.artworkUrl100 || null;
+}
+if (!url && titulo) {
+const term = autor ? `${titulo} ${autor.split(",")[0]}` : titulo;
+const r = await fetch("https://itunes.apple.com/search?media=ebook&entity=ebook&limit=1&term=" + encodeURIComponent(term));
+if (r.ok) url = (await r.json()).results?.[0]?.artworkUrl100 || null;
+}
+return url ? url.replace("100x100bb", "600x600bb").replace(/^http:\/\//i, "https://") : null;
+} catch { return null; }
+}
+
+async function buscarEnBookcoverAPI({ isbn, titulo, autor }) {
+try {
+if (isbn) {
+const r = await fetch("https://bookcover.longitood.com/bookcover/" + encodeURIComponent(isbn));
+if (r.ok) {
+const d = await r.json();
+if (d?.url) return d.url;
+}
+}
+if (titulo && autor) {
+const p = new URLSearchParams({ book_title: titulo, author_name: autor.split(",")[0].trim() });
+const r = await fetch("https://bookcover.longitood.com/bookcover?" + p);
+if (r.ok) {
+const d = await r.json();
+if (d?.url) return d.url;
+}
+}
+} catch {}
+return null;
+}
+
+async function buscarCaratulaFuentesExtra(libro) {
+const isbn = String(libro.isbn || "").replace(/[^0-9Xx]/g, "");
+const datos = { isbn: isbn || null, titulo: libro.titulo || null, autor: libro.autor || null };
+const apple = await buscarEnAppleBooks(datos);
+if (apple) return apple;
+const bc = await buscarEnBookcoverAPI(datos);
+if (bc) return bc;
+return null;
+}
+
 async function buscarCaratulaLibro(libro) {
 const isbn = String(libro.isbn || "").replace(/[^0-9Xx]/g, "");
 if (isbn) {
@@ -3051,7 +3108,7 @@ if (libro.autor) paramsOL.author = libro.autor;
 const ol = await buscarEnOpenLibrary(paramsOL);
 if (ol) return ol;
 }
-return null;
+return await buscarCaratulaFuentesExtra(libro);
 }
 
 $("buscarCaratulasBtn").onclick = intentar(async () => {
@@ -3062,7 +3119,7 @@ return;
 }
 const pendientes = libros.filter(l => !l.caratula);
 if (!pendientes.length) return alert("¡Todos tus libros ya tienen carátula!");
-if (!confirm(`Se buscarán carátulas para ${pendientes.length} libros (por ISBN y por título/autor).\nPuedes volver al menú y pulsar el botón de nuevo para detenerlo en cualquier momento.\n¿Empezar?`)) return;
+if (!confirm(`Se buscarán carátulas para ${pendientes.length} libros en 4 fuentes (Google Books, Open Library, Apple Books y Bookcover API).\nPuedes volver al menú y pulsar el botón de nuevo para detenerlo en cualquier momento.\n¿Empezar?`)) return;
 
 cerrarMenu();
 buscandoCaratulas = true;
