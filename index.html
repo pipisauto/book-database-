@@ -267,6 +267,21 @@ img.det-tapa{padding:0}
 .item-estante .campos-lomo{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
 .item-estante .campos-lomo input{padding:7px 9px;font-size:14px}
 .nota-api{font-size:12px;color:var(--suave);margin:6px 0 10px;line-height:1.4}
+/* Presentación de bienvenida (Onboarding) */
+#ventanaOnboarding{width:min(420px,96vw);padding:0;border:0;border-radius:18px;background:var(--caja);color:var(--texto);overflow:hidden}
+#ventanaOnboarding::backdrop{background:rgba(0,0,0,.72)}
+.onb-wrap{display:flex;flex-direction:column;max-height:92vh}
+.onb-top{display:flex;justify-content:flex-end;padding:10px 12px 0;position:absolute;top:0;inset-inline-end:0;z-index:2}
+.onb-skip{border:0;background:rgba(0,0,0,.35);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;width:auto}
+.onb-slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;flex:1;min-height:0}
+.onb-slider::-webkit-scrollbar{display:none}
+.onb-slide{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;background:var(--fondo)}
+.onb-slide img,.onb-slide video{width:100%;max-height:72vh;object-fit:contain;display:block}
+.onb-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid var(--linea);background:var(--caja)}
+.onb-dots{display:flex;gap:7px;align-items:center}
+.onb-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:var(--linea);transition:all .2s ease}
+.onb-dot.activo{width:20px;background:var(--color)}
+.onb-foot .principal{width:auto;min-width:110px;padding:9px 16px;font-size:14px}
 </style>
 </head>
 <body>
@@ -648,6 +663,7 @@ img.det-tapa{padding:0}
 <b data-i18n="menu_ajustes">⚙️ Ajustes</b>
 <p data-i18n="ay_ajustes">Personaliza el idioma, tema visual, estilo de presentación, tienda de Amazon, busca carátulas faltantes e importa o exporta tu biblioteca en CSV.</p>
 </div>
+<button type="button" id="verPresentacionBtn" class="principal" style="width:100%;margin-top:8px">Ver presentación</button>
 </div>
 </dialog>
 
@@ -1135,6 +1151,26 @@ img.det-tapa{padding:0}
 <div id="resultadosEstante"></div>
 <div class="fila">
 <button type="button" id="guardarEstante" class="principal">Agregar seleccionados</button>
+</div>
+</div>
+</dialog>
+
+<!-- Presentación de bienvenida para nuevos usuarios -->
+<dialog id="ventanaOnboarding" aria-label="Bienvenida a ROVI Books Catalog">
+<div class="onb-wrap" style="position:relative">
+<div class="onb-top">
+<button type="button" id="onbSaltar" class="onb-skip">Skip</button>
+</div>
+<div id="onbSlider" class="onb-slider" dir="ltr">
+<div class="onb-slide"><img src="slide-1.jpg" alt="ROVI Books Catalog - Your personal library"></div>
+<div class="onb-slide"><img src="slide-2.jpg" alt="Add and discover books"></div>
+<div class="onb-slide"><img src="slide-3.jpg" alt="Settings and constant evolution"></div>
+<!-- Opcional: descomenta la línea de abajo si subes el video sin voz (intro.mp4) -->
+<!-- <div class="onb-slide"><video src="intro.mp4" muted playsinline autoplay loop controls></video></div> -->
+</div>
+<div class="onb-foot">
+<div id="onbDots" class="onb-dots"></div>
+<button type="button" id="onbSiguiente" class="principal">Next</button>
 </div>
 </div>
 </dialog>
@@ -2401,6 +2437,9 @@ if (usuario) {
 await cargarSuscripcion();
 await cargar();
 }
+let yaVioIntro = false;
+try { yaVioIntro = localStorage.getItem(ONB_KEY) === "1"; } catch {}
+if (!yaVioIntro) abrirOnboarding();
 }
 
 async function cargar() {
@@ -4133,6 +4172,80 @@ await borrarFoto(actual.caratula);
 $("ventana").close();
 await cargar();
 });
+
+// --- Presentación de bienvenida (Onboarding) ---
+const ONB_KEY = "rovi_onboarding_visto";
+const onbDialog = $("ventanaOnboarding");
+const onbSlider = $("onbSlider");
+const onbDotsWrap = $("onbDots");
+const onbBtnNext = $("onbSiguiente");
+const onbBtnSkip = $("onbSaltar");
+const onbSlides = [...onbSlider.querySelectorAll(".onb-slide")];
+let onbIndice = 0;
+
+function onbIrA(i) {
+onbIndice = Math.max(0, Math.min(onbSlides.length - 1, i));
+const ancho = onbSlider.clientWidth || onbDialog.clientWidth;
+onbSlider.scrollTo({ left: onbIndice * ancho, behavior: "smooth" });
+onbActualizarUI();
+}
+
+function onbActualizarUI() {
+const esUltima = onbIndice === onbSlides.length - 1;
+onbBtnNext.textContent = esUltima
+? (idiomaAppActual === "es" ? "Empezar" : idiomaAppActual === "he" ? "התחל" : "Get started")
+: (idiomaAppActual === "es" ? "Siguiente" : idiomaAppActual === "he" ? "הבא" : "Next");
+onbBtnSkip.textContent = idiomaAppActual === "es" ? "Omitir" : idiomaAppActual === "he" ? "דלג" : "Skip";
+onbDotsWrap.querySelectorAll(".onb-dot").forEach((d, idx) => {
+d.classList.toggle("activo", idx === onbIndice);
+});
+}
+
+function onbCerrar(guardarVisto = true) {
+if (guardarVisto) {
+try { localStorage.setItem(ONB_KEY, "1"); } catch {}
+}
+onbSlider.querySelectorAll("video").forEach(v => v.pause());
+onbDialog.close();
+}
+
+function abrirOnboarding() {
+if (!onbDotsWrap.children.length) {
+onbSlides.forEach((_, idx) => {
+const dot = crear("button", "", "onb-dot");
+dot.type = "button";
+dot.setAttribute("aria-label", `Slide ${idx + 1}`);
+dot.onclick = () => onbIrA(idx);
+onbDotsWrap.append(dot);
+});
+}
+onbSlider.scrollLeft = 0;
+onbIndice = 0;
+onbActualizarUI();
+onbDialog.showModal();
+}
+
+onbBtnNext.onclick = () => {
+if (onbIndice >= onbSlides.length - 1) onbCerrar(true);
+else onbIrA(onbIndice + 1);
+};
+onbBtnSkip.onclick = () => onbCerrar(true);
+onbDialog.addEventListener("cancel", () => onbCerrar(true));
+onbSlider.addEventListener("scroll", () => {
+const ancho = onbSlider.clientWidth;
+if (!ancho) return;
+const nuevo = Math.round(onbSlider.scrollLeft / ancho);
+if (nuevo !== onbIndice && nuevo >= 0 && nuevo < onbSlides.length) {
+onbIndice = nuevo;
+onbActualizarUI();
+}
+}, { passive: true });
+
+$("verPresentacionBtn").onclick = () => {
+$("ventanaAyuda").close();
+abrirOnboarding();
+};
+// --- Fin Presentación de bienvenida ---
 
 intentar(iniciar)();
 </script>
