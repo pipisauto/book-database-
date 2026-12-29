@@ -39,14 +39,14 @@ button.ajuste-row:hover{background:var(--fondo)}
 .ajuste-lbl small{font-size:12px;color:var(--suave)}
 .ajuste-ctrl{width:auto;min-width:140px;padding:7px 10px;font-size:14px;border-radius:8px;flex-shrink:0}
 .ajuste-chev{width:18px;height:18px;stroke:var(--suave);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-/* Pestañas principales (Libros / Etiquetas / Lista de deseos) */
+/* Pestañas principales (Libros / Estantes / Etiquetas / Lista de deseos) */
 .app-tabs{display:flex;gap:18px;border-bottom:1px solid var(--linea);margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
 .app-tabs::-webkit-scrollbar{display:none}
 .app-tab{border:0;border-bottom:2.5px solid transparent;border-radius:0;background:transparent;color:var(--suave);padding:10px 4px;font-weight:600;font-size:15px;white-space:nowrap;width:auto}
 .app-tab.activo{color:var(--texto);border-bottom-color:var(--color)}
-/* Vista Etiquetas */
-.etiq-vacio{text-align:center;padding:34px 16px 24px;max-width:420px;margin:0 auto}
-.etiq-vacio svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto 20px}
+/* Vista Etiquetas y Estantes */
+.etiq-vacio{text-align:center;padding:28px 16px 24px;max-width:440px;margin:0 auto}
+.etiq-vacio svg{width:100%;max-width:310px;height:auto;display:block;margin:0 auto 18px}
 .etiq-vacio p{margin:6px 0;color:var(--suave);font-size:15px;line-height:1.5}
 .etiq-vacio .enlace{font-size:15px;font-weight:600;padding:0;text-decoration:none}
 .etiq-vacio .enlace:hover{text-decoration:underline}
@@ -64,7 +64,7 @@ button.ajuste-row:hover{background:var(--fondo)}
 .colores-row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
 .color-opt{width:30px;height:30px;padding:0;border-radius:50%;border:3px solid transparent;flex-shrink:0}
 .color-opt.activo{border-color:var(--texto);transform:scale(1.1)}
-#etiqLibrosLista{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
+#etiqLibrosLista,#ubicLibrosLista{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
 .etiq-libro-chk{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--caja);margin:0;font-size:14px;color:var(--texto);cursor:pointer}
 .etiq-libro-chk input{width:18px;height:18px;margin:0;flex-shrink:0}
 /* Menú lateral (drawer) estilo cuenta + suscripción */
@@ -360,11 +360,16 @@ img.det-tapa{padding:0}
 
 <div class="app-tabs" role="tablist">
 <button type="button" class="app-tab activo" id="tabVistaLibros">Libros</button>
+<button type="button" class="app-tab" id="tabVistaEstantes">Estantes (0)</button>
 <button type="button" class="app-tab" id="tabVistaEtiquetas">Etiquetas (0)</button>
 <button type="button" class="app-tab" id="tabVistaDeseos">Lista de deseos</button>
 </div>
 
 <div id="seccionLibros">
+<div id="bannerEstanteActivo" class="etiq-banner" hidden>
+<span id="bannerEstanteTexto"></span>
+<button type="button" id="quitarFiltroEstante" style="padding:6px 10px;font-size:13px;width:auto">Ver todos</button>
+</div>
 <div id="bannerEtiquetaActiva" class="etiq-banner" hidden>
 <span id="bannerEtiquetaTexto"></span>
 <button type="button" id="quitarFiltroEtiqueta" style="padding:6px 10px;font-size:13px;width:auto">Ver todos</button>
@@ -375,7 +380,7 @@ img.det-tapa{padding:0}
 <circle cx="11" cy="11" r="7"/>
 <path d="m21 21-4.35-4.35"/>
 </svg>
-<input id="buscar" type="search" placeholder="Buscar por título, autor, ISBN, etiqueta..." aria-label="Buscar por título, autor, ISBN o etiqueta">
+<input id="buscar" type="search" placeholder="Buscar por título, autor, ISBN, estante, etiqueta..." aria-label="Buscar por título, autor, ISBN, estante o etiqueta">
 <button id="limpiarBuscar" type="button" aria-label="Limpiar búsqueda" hidden>&times;</button>
 </div>
 <select id="filtro" aria-label="Filtrar por estado">
@@ -402,6 +407,60 @@ img.det-tapa{padding:0}
 </div>
 <div id="total"></div>
 <div id="lista"></div>
+</div>
+
+<!-- Sección Estantes -->
+<div id="seccionEstantes" hidden>
+<div class="fila" style="align-items:center">
+<div class="buscador">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="11" cy="11" r="7"/>
+<path d="m21 21-4.35-4.35"/>
+</svg>
+<input id="buscarEstante" type="search" placeholder="Buscar estante o ubicación..." aria-label="Buscar estante">
+</div>
+<button type="button" id="nuevoEstanteBtn" class="principal" style="flex:0 0 auto">+ Nuevo estante</button>
+</div>
+
+<div id="estantesVacio" class="etiq-vacio" hidden>
+<svg viewBox="0 0 320 225" aria-hidden="true">
+<!-- Marco de mueble estantería -->
+<rect x="34" y="12" width="252" height="198" rx="10" fill="#e9dfd1" stroke="#b89872" stroke-width="5"/>
+<rect x="44" y="22" width="232" height="54" rx="4" fill="#f7f2ea"/>
+<rect x="44" y="84" width="232" height="54" rx="4" fill="#f7f2ea"/>
+<rect x="44" y="146" width="232" height="54" rx="4" fill="#f7f2ea"/>
+<!-- Nivel 1: Sala -->
+<rect x="54" y="34" width="16" height="42" rx="3" fill="#17614a"/>
+<rect x="72" y="28" width="18" height="48" rx="3" fill="#d97757"/>
+<rect x="92" y="36" width="15" height="40" rx="3" fill="#e9b44c"/>
+<rect x="109" y="32" width="17" height="44" rx="3" fill="#2b6cb0"/>
+<rect x="130" y="40" width="14" height="36" rx="3" fill="#2f8f70" transform="rotate(-10 137 76)"/>
+<rect x="176" y="38" width="90" height="24" rx="6" fill="#ffffff" stroke="#d5ddd8" stroke-width="1.5"/>
+<text x="221" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#17614a" font-family="system-ui,sans-serif">Sala · Nivel 1</text>
+<!-- Nivel 2: Estudio -->
+<rect x="54" y="94" width="18" height="44" rx="3" fill="#805ad5"/>
+<rect x="74" y="98" width="15" height="40" rx="3" fill="#319795"/>
+<rect x="91" y="92" width="20" height="46" rx="3" fill="#c05621"/>
+<rect x="115" y="122" width="38" height="16" rx="3" fill="#17614a"/>
+<rect x="118" y="109" width="32" height="13" rx="3" fill="#b7791f"/>
+<rect x="176" y="100" width="90" height="24" rx="6" fill="#ffffff" stroke="#d5ddd8" stroke-width="1.5"/>
+<text x="221" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#2b6cb0" font-family="system-ui,sans-serif">Estudio · Nivel 2</text>
+<!-- Nivel 3: Dormitorio -->
+<rect x="54" y="156" width="17" height="44" rx="3" fill="#b83280"/>
+<rect x="73" y="160" width="16" height="40" rx="3" fill="#2f8f70"/>
+<rect x="91" y="154" width="19" height="46" rx="3" fill="#2b6cb0"/>
+<rect x="112" y="162" width="15" height="38" rx="3" fill="#d97757"/>
+<rect x="176" y="162" width="90" height="24" rx="6" fill="#ffffff" stroke="#d5ddd8" stroke-width="1.5"/>
+<text x="221" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#805ad5" font-family="system-ui,sans-serif">Dormitorio</text>
+<!-- Patas -->
+<rect x="46" y="210" width="14" height="10" rx="3" fill="#9a7a56"/>
+<rect x="260" y="210" width="14" height="10" rx="3" fill="#9a7a56"/>
+</svg>
+<p>Organiza tus libros según el lugar físico donde los guardas: <b>Sala · Nivel 1</b>, <b>Estudio</b> o <b>Dormitorio</b>.</p>
+<p>Presiona <button type="button" id="crearEstanteLink" class="enlace">aquí</button> para crear tu primer estante y asignar libros.</p>
+</div>
+
+<div id="listaEstantes" class="etiq-grid"></div>
 </div>
 
 <!-- Sección Etiquetas -->
@@ -467,6 +526,28 @@ img.det-tapa{padding:0}
 <div id="listaEtiquetas" class="etiq-grid"></div>
 </div>
 </main>
+
+<!-- Modal Crear / Editar Estante -->
+<dialog id="ventanaUbicacion">
+<div class="dialog-nav">
+<button type="button" class="btn-volver" id="volverUbicacion">
+<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+Estantes
+</button>
+</div>
+<h2 id="tituloModalUbicacion" style="margin-top:0">Nuevo estante</h2>
+<label>Nombre del estante / ubicación *
+<input id="nombreUbicacionInput" placeholder="Ej.: Sala · Nivel 1, Estudio, Dormitorio">
+</label>
+<label>Asignar libros a este estante (opcional)
+<input id="filtrarLibrosUbicacion" type="search" placeholder="Filtrar libros por título o autor...">
+</label>
+<div id="ubicLibrosLista"></div>
+<div class="fila">
+<button type="button" id="cancelarUbicacion">Cancelar</button>
+<button type="button" id="guardarUbicacionBtn" class="principal">Guardar estante</button>
+</div>
+</dialog>
 
 <!-- Modal Ajustes -->
 <dialog id="ventanaAjustes">
@@ -836,7 +917,10 @@ Mis libros
 <label>Año<input name="anio" type="number"></label>
 <label>Género<input name="genero"></label>
 </div>
-<label>Ubicación / Estante<input name="ubicacion" placeholder="Ej.: Sala, estante 2"></label>
+<label>Ubicación / Estante
+<input name="ubicacion" placeholder="Ej.: Sala · Nivel 1">
+<div id="ubicSugeridasForm" class="etiq-sugeridas"></div>
+</label>
 <label>Etiquetas (separadas por coma)
 <input name="etiquetas" placeholder="Ej.: Favoritos, Viajes, Clásicos">
 <div id="etiqSugeridasForm" class="etiq-sugeridas"></div>
@@ -912,8 +996,9 @@ let modoAuth = "entrar", enRecuperacion = false, modoDescubrir = "vendidos", cat
 let amazonDominio = "amazon.com";
 let suscripcion = { plan: "gratis", estado: "gratis", vence_el: null };
 let detalleActual = null, btnTarjetaActual = null;
-let vistaPrincipal = "libros", etiquetaFiltro = null, etiquetaEditando = null, colorEtiquetaSel = "#17614a";
-let seleccionLibrosEtiqueta = new Set();
+let vistaPrincipal = "libros", etiquetaFiltro = null, estanteFiltro = null;
+let etiquetaEditando = null, colorEtiquetaSel = "#17614a", seleccionLibrosEtiqueta = new Set();
+let estanteEditando = null, seleccionLibrosUbicacion = new Set();
 
 const revisar = r => { if (r.error) throw r.error; return r.data; };
 const intentar = fn => async e => {
@@ -1000,6 +1085,183 @@ if (!q) return;
 window.open(`https://www.goodreads.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener");
 }
 
+// --- Sistema de Estantes (Ubicaciones) ---
+function leerEstantesGuardados() {
+try { return JSON.parse(localStorage.getItem("rovi_estantes") || "[]"); } catch { return []; }
+}
+
+function guardarEstantesLocal(lista) {
+try { localStorage.setItem("rovi_estantes", JSON.stringify(lista)); } catch {}
+}
+
+function obtenerTodosEstantes() {
+const mapa = new Map();
+leerEstantesGuardados().forEach(nom => {
+const limpio = String(nom || "").trim();
+if (!limpio) return;
+mapa.set(normalizar(limpio), { nombre: limpio, n: 0 });
+});
+libros.forEach(l => {
+const u = String(l.ubicacion || "").trim();
+if (!u) return;
+const k = normalizar(u);
+if (!mapa.has(k)) mapa.set(k, { nombre: u, n: 0 });
+mapa.get(k).n++;
+});
+return [...mapa.values()].sort((a, b) => compararTexto(a.nombre, b.nombre));
+}
+
+function pintarEstantes() {
+const todos = obtenerTodosEstantes();
+$("tabVistaEstantes").textContent = `Estantes (${todos.length})`;
+const q = normalizar($("buscarEstante").value);
+const visibles = todos.filter(e => normalizar(e.nombre).includes(q));
+
+$("estantesVacio").hidden = todos.length > 0;
+$("listaEstantes").hidden = todos.length === 0;
+if (!todos.length) return;
+
+$("listaEstantes").replaceChildren(...visibles.map((est, idx) => {
+const card = crear("div", "", "etiq-card");
+card.style.borderTopColor = paletaEtiquetas[idx % paletaEtiquetas.length];
+const head = crear("div", "", "etiq-card-head");
+head.append(
+crear("span", `📚 ${est.nombre}`, "etiq-card-nom"),
+crear("span", `${est.n} ${est.n === 1 ? "libro" : "libros"}`, "etiq-card-cnt")
+);
+const acc = crear("div", "", "etiq-card-acc");
+const btnVer = crear("button", "Ver libros", "principal");
+btnVer.type = "button";
+btnVer.onclick = () => {
+estanteFiltro = est.nombre;
+etiquetaFiltro = null;
+$("filtro").value = "";
+cambiarTabPrincipal("libros");
+};
+const btnEd = crear("button", "Editar", "");
+btnEd.type = "button";
+btnEd.onclick = () => abrirModalUbicacion(est);
+
+const btnDel = crear("button", "✕", "peligro");
+btnDel.type = "button";
+btnDel.style.flex = "0 0 auto";
+btnDel.title = "Eliminar estante";
+btnDel.onclick = intentar(async () => {
+if (!confirm(`¿Eliminar el estante "${est.nombre}"? (No borra tus libros, solo quita esa ubicación).`)) return;
+const k = normalizar(est.nombre);
+guardarEstantesLocal(leerEstantesGuardados().filter(x => normalizar(x) !== k));
+const afectados = libros.filter(l => normalizar(l.ubicacion) === k);
+if (afectados.length) {
+revisar(await db.from("libros").update({ ubicacion: null }).in("id", afectados.map(l => l.id)));
+afectados.forEach(l => l.ubicacion = null);
+}
+if (estanteFiltro && normalizar(estanteFiltro) === k) estanteFiltro = null;
+pintarEstantes();
+pintar();
+});
+
+acc.append(btnVer, btnEd, btnDel);
+card.append(head, acc);
+return card;
+}));
+}
+
+function pintarLibrosModalUbicacion() {
+const q = normalizar($("filtrarLibrosUbicacion").value);
+const filtrados = libros.filter(l => normalizar(`${l.titulo} ${l.autor || ""}`).includes(q)).slice(0, 60);
+$("ubicLibrosLista").replaceChildren(...filtrados.map(l => {
+const lbl = crear("label", "", "etiq-libro-chk");
+const chk = document.createElement("input");
+chk.type = "checkbox";
+chk.checked = seleccionLibrosUbicacion.has(l.id);
+chk.onchange = () => {
+if (chk.checked) seleccionLibrosUbicacion.add(l.id);
+else seleccionLibrosUbicacion.delete(l.id);
+};
+const span = crear("span", l.autor ? `${l.titulo} — ${l.autor}` : l.titulo);
+lbl.append(chk, span);
+return lbl;
+}));
+}
+
+function abrirModalUbicacion(est = null) {
+estanteEditando = est;
+$("tituloModalUbicacion").textContent = est ? "Editar estante" : "Nuevo estante";
+$("nombreUbicacionInput").value = est?.nombre || "";
+$("filtrarLibrosUbicacion").value = "";
+seleccionLibrosUbicacion = new Set();
+if (est) {
+const k = normalizar(est.nombre);
+libros.forEach(l => {
+if (normalizar(l.ubicacion) === k) seleccionLibrosUbicacion.add(l.id);
+});
+}
+pintarLibrosModalUbicacion();
+$("ventanaUbicacion").showModal();
+setTimeout(() => $("nombreUbicacionInput").focus(), 40);
+}
+
+function pintarSugerenciasUbicacionForm() {
+const todos = obtenerTodosEstantes();
+$("ubicSugeridasForm").replaceChildren(...todos.slice(0, 10).map(est => {
+const b = crear("button", est.nombre, "etiq-chip-btn");
+b.type = "button";
+b.onclick = () => { form.elements.ubicacion.value = est.nombre; };
+return b;
+}));
+}
+
+$("buscarEstante").oninput = pintarEstantes;
+$("nuevoEstanteBtn").onclick = $("crearEstanteLink").onclick = () => abrirModalUbicacion(null);
+$("volverUbicacion").onclick = $("cancelarUbicacion").onclick = () => $("ventanaUbicacion").close();
+$("filtrarLibrosUbicacion").oninput = pintarLibrosModalUbicacion;
+$("quitarFiltroEstante").onclick = () => { estanteFiltro = null; pintar(); };
+
+$("guardarUbicacionBtn").onclick = intentar(async () => {
+const nombre = $("nombreUbicacionInput").value.trim();
+if (!nombre) throw new Error("Escribe un nombre para el estante.");
+
+const btn = $("guardarUbicacionBtn");
+btn.disabled = true;
+btn.textContent = "Guardando...";
+try {
+const kNuevo = normalizar(nombre);
+const kViejo = estanteEditando ? normalizar(estanteEditando.nombre) : null;
+
+const guardados = leerEstantesGuardados().filter(x => {
+const kx = normalizar(x);
+return kx !== kNuevo && kx !== kViejo;
+});
+guardados.push(nombre);
+guardarEstantesLocal(guardados);
+
+const idsAsignar = [];
+const idsQuitar = [];
+for (const l of libros) {
+const tenia = normalizar(l.ubicacion) === (kViejo || kNuevo);
+const quiere = seleccionLibrosUbicacion.has(l.id);
+if (quiere && l.ubicacion !== nombre) idsAsignar.push(l.id);
+else if (tenia && !quiere) idsQuitar.push(l.id);
+}
+if (idsAsignar.length) {
+revisar(await db.from("libros").update({ ubicacion: nombre }).in("id", idsAsignar));
+libros.forEach(l => { if (idsAsignar.includes(l.id)) l.ubicacion = nombre; });
+}
+if (idsQuitar.length) {
+revisar(await db.from("libros").update({ ubicacion: null }).in("id", idsQuitar));
+libros.forEach(l => { if (idsQuitar.includes(l.id)) l.ubicacion = null; });
+}
+
+$("ventanaUbicacion").close();
+pintarEstantes();
+pintar();
+} finally {
+btn.disabled = false;
+btn.textContent = "Guardar estante";
+}
+});
+// --- Fin Sistema de Estantes ---
+
 // --- Sistema de Etiquetas y Pestañas principales ---
 const paletaEtiquetas = ["#17614a", "#d97757", "#2b6cb0", "#805ad5", "#319795", "#c05621", "#b83280", "#b7791f"];
 
@@ -1034,18 +1296,23 @@ return [...mapa.values()].sort((a, b) => compararTexto(a.nombre, b.nombre));
 function cambiarTabPrincipal(tab) {
 vistaPrincipal = tab;
 $("tabVistaLibros").classList.toggle("activo", tab === "libros");
+$("tabVistaEstantes").classList.toggle("activo", tab === "estantes");
 $("tabVistaEtiquetas").classList.toggle("activo", tab === "etiquetas");
 $("tabVistaDeseos").classList.toggle("activo", tab === "deseos");
-$("seccionLibros").hidden = tab === "etiquetas";
+$("seccionLibros").hidden = tab === "etiquetas" || tab === "estantes";
+$("seccionEstantes").hidden = tab !== "estantes";
 $("seccionEtiquetas").hidden = tab !== "etiquetas";
 
 if (tab === "deseos") {
 etiquetaFiltro = null;
+estanteFiltro = null;
 $("filtro").value = "Por leer";
 pintar();
 } else if (tab === "libros") {
-if ($("filtro").value === "Por leer" && !etiquetaFiltro) $("filtro").value = "";
+if ($("filtro").value === "Por leer" && !etiquetaFiltro && !estanteFiltro) $("filtro").value = "";
 pintar();
+} else if (tab === "estantes") {
+pintarEstantes();
 } else {
 pintarEtiquetas();
 }
@@ -1074,6 +1341,7 @@ const btnVer = crear("button", "Ver libros", "principal");
 btnVer.type = "button";
 btnVer.onclick = () => {
 etiquetaFiltro = et.nombre;
+estanteFiltro = null;
 $("filtro").value = "";
 cambiarTabPrincipal("libros");
 };
@@ -1170,6 +1438,7 @@ return b;
 }
 
 $("tabVistaLibros").onclick = () => cambiarTabPrincipal("libros");
+$("tabVistaEstantes").onclick = () => cambiarTabPrincipal("estantes");
 $("tabVistaEtiquetas").onclick = () => cambiarTabPrincipal("etiquetas");
 $("tabVistaDeseos").onclick = () => cambiarTabPrincipal("deseos");
 $("buscarEtiqueta").oninput = pintarEtiquetas;
@@ -1743,6 +2012,7 @@ if (parte.length < 1000) break;
 }
 libros = todos;
 pintar();
+pintarEstantes();
 pintarEtiquetas();
 pintarSuscripcion();
 }
@@ -1758,6 +2028,13 @@ function pintar() {
 const q = normalizar($("buscar").value), estado = $("filtro").value;
 $("limpiarBuscar").hidden = !$("buscar").value;
 
+if (estanteFiltro) {
+$("bannerEstanteTexto").textContent = `📚 Estante: ${estanteFiltro}`;
+$("bannerEstanteActivo").hidden = false;
+} else {
+$("bannerEstanteActivo").hidden = true;
+}
+
 if (etiquetaFiltro) {
 $("bannerEtiquetaTexto").textContent = `🏷️ Etiqueta: ${etiquetaFiltro}`;
 $("bannerEtiquetaActiva").hidden = false;
@@ -1765,9 +2042,11 @@ $("bannerEtiquetaActiva").hidden = false;
 $("bannerEtiquetaActiva").hidden = true;
 }
 
+const kEst = estanteFiltro ? normalizar(estanteFiltro) : null;
 const kEtiq = etiquetaFiltro ? normalizar(etiquetaFiltro) : null;
 const filtrados = libros.filter(l =>
 (!estado || l.estado === estado) &&
+(!kEst || normalizar(l.ubicacion) === kEst) &&
 (!kEtiq || parsearEtiquetas(l.etiquetas).some(t => normalizar(t) === kEtiq)) &&
 normalizar([l.titulo,l.autor,l.isbn,l.editorial,l.genero,l.ubicacion,l.fecha_lectura,l.etiquetas].join(" ")).includes(q)
 );
@@ -1823,9 +2102,11 @@ if (libro) {
 campos.forEach(c => form.elements[c].value = libro[c] ?? "");
 form.elements.fecha_lectura.value = libro.fecha_lectura || "";
 form.elements.etiquetas.value = libro.etiquetas || "";
-} else if (etiquetaFiltro) {
-form.elements.etiquetas.value = etiquetaFiltro;
+} else {
+if (estanteFiltro) form.elements.ubicacion.value = estanteFiltro;
+if (etiquetaFiltro) form.elements.etiquetas.value = etiquetaFiltro;
 }
+pintarSugerenciasUbicacionForm();
 pintarSugerenciasEtiquetasForm();
 $("tituloVentana").textContent = libro ? "Editar libro" : "Agregar libro";
 $("eliminar").hidden = !libro;
@@ -3086,7 +3367,6 @@ async function buscarCaratulaLibro(libro) {
 const isbn = String(libro.isbn || "").replace(/[^0-9Xx]/g, "");
 const autorCorto = libro.autor ? libro.autor.split(",")[0].trim() : null;
 
-// 1. Buscar por ISBN en paralelo en las 4 fuentes
 if (isbn) {
 const [g, ol, ap, bc] = await Promise.all([
 buscarEnGoogleBooks("isbn:" + isbn),
@@ -3097,7 +3377,6 @@ buscarEnBookcoverAPI({ isbn })
 if (g || ol || ap || bc) return g || ol || ap || bc;
 }
 
-// 2. Si no hubo suerte por ISBN, buscar por título y autor en paralelo
 if (libro.titulo) {
 const qGoogle = autorCorto ? `intitle:${libro.titulo} inauthor:${autorCorto}` : `intitle:${libro.titulo}`;
 const paramsOL = { title: libro.titulo, ...(autorCorto ? { author: autorCorto } : {}) };
@@ -3164,7 +3443,6 @@ $("progresoTxt").textContent = txt;
 btn.textContent = `Buscando ${procesados}/${pendientes.length} (Detener)`;
 }));
 
-// Solo redibujar la lista cada 12 carátulas para no saturar la memoria del navegador
 if (desdeUltimoPintado >= 12) {
 pintar();
 desdeUltimoPintado = 0;
