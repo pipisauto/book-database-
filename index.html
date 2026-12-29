@@ -25,6 +25,9 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .logo-texto{display:flex;flex-direction:column;line-height:1.05}
 .logo-marca{font-size:22px;font-weight:800;letter-spacing:.12em;color:var(--texto)}
 .logo-sub{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--color);margin-top:2px}
+/* Barra de progreso ligera para búsqueda de carátulas */
+#barraProgreso{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--caja);border:1px solid var(--linea);border-left:4px solid var(--color);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:14px}
+#barraProgreso button{padding:6px 12px;font-size:13px;width:auto;flex-shrink:0}
 /* Lista de Ajustes */
 .ajustes-lista{background:var(--caja);border:1px solid var(--linea);border-radius:12px;overflow:hidden;margin:10px 0}
 .ajuste-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--linea);background:transparent;width:100%;text-align:left;color:var(--texto)}
@@ -349,6 +352,11 @@ img.det-tapa{padding:0}
 
 <main id="app" hidden>
 <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+
+<div id="barraProgreso" hidden>
+<span id="progresoTxt">Buscando carátulas...</span>
+<button type="button" id="detenerProgresoBtn" class="peligro">Detener</button>
+</div>
 
 <div class="app-tabs" role="tablist">
 <button type="button" class="app-tab activo" id="tabVistaLibros">Libros</button>
@@ -914,6 +922,17 @@ try { await fn(e); } catch (err) { alert("Error: " + (err.message || err)); }
 };
 const normalizar = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
+async function fetchJsonTimeout(url, ms = 5000) {
+const ctrl = new AbortController();
+const t = setTimeout(() => ctrl.abort(), ms);
+try {
+const r = await fetch(url, { signal: ctrl.signal });
+if (!r.ok) return null;
+return await r.json();
+} catch { return null; }
+finally { clearTimeout(t); }
+}
+
 // --- Ajustes (Tema, Amazon, Idioma, Importar/Exportar, Gemini Key) ---
 function aplicarTema(tema) {
 const t = ["auto", "light", "dark"].includes(tema) ? tema : "auto";
@@ -1306,11 +1325,9 @@ const qGoogle = isbnLimpio
 ? "isbn:" + isbnLimpio
 : (libro.autor ? `intitle:${libro.titulo} inauthor:${libro.autor.split(",")[0]}` : `intitle:${libro.titulo}`);
 
-try {
-const rG = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=3&q=" + encodeURIComponent(qGoogle));
-if (rG.ok) {
-const items = (await rG.json()).items || [];
-for (const it of items) {
+const dG = await fetchJsonTimeout("https://www.googleapis.com/books/v1/volumes?maxResults=3&q=" + encodeURIComponent(qGoogle));
+if (dG?.items) {
+for (const it of dG.items) {
 const v = it.volumeInfo || {};
 if (!res.editorial && v.publisher) res.editorial = v.publisher;
 if (!res.anio && v.publishedDate) res.anio = extraerAnio(v.publishedDate);
@@ -1328,18 +1345,15 @@ res.caratula = (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail).replace(/
 if (res.editorial && res.anio && res.genero && res.isbn && res.caratula) break;
 }
 }
-} catch {}
 
 if (!res.editorial || !res.anio || !res.genero || !res.isbn || !res.caratula) {
-try {
 const params = isbnLimpio
 ? { q: "isbn:" + isbnLimpio }
 : { title: libro.titulo, ...(libro.autor ? { author: libro.autor.split(",")[0] } : {}) };
-const rOL = await fetch("https://openlibrary.org/search.json?" + new URLSearchParams({
+const dOL = await fetchJsonTimeout("https://openlibrary.org/search.json?" + new URLSearchParams({
 ...params, limit: 1, fields: "publisher,first_publish_year,isbn,cover_i,subject"
 }));
-if (rOL.ok) {
-const d = (await rOL.json()).docs?.[0];
+const d = dOL?.docs?.[0];
 if (d) {
 if (!res.editorial && d.publisher?.[0]) res.editorial = d.publisher[0];
 if (!res.anio && d.first_publish_year) res.anio = d.first_publish_year;
@@ -1353,10 +1367,7 @@ res.isbn = d.isbn.find(x => /^97[89]\d{10}$/.test(x)) || d.isbn[0];
 if (!res.caratula && d.cover_i > 0) res.caratula = `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`;
 }
 }
-} catch {}
-}
 
-// Si se solicitó carátula y aún falta, probar Apple Books y Bookcover API
 if (pedirCaratula && !res.caratula) {
 const libroAux = { ...libro, isbn: libro.isbn || res.isbn };
 res.caratula = await buscarCaratulaFuentesExtra(libroAux);
@@ -1404,11 +1415,11 @@ if (Object.keys(patch).length) {
 revisar(await db.from("libros").update(patch).eq("id", libro.id));
 Object.assign(libro, patch);
 actualizados++;
-pintar();
 pintarStatsMetadatos();
 }
-await new Promise(r => setTimeout(r, 300));
+await new Promise(r => setTimeout(r, 150));
 }
+pintar();
 $("estadoMetaLote").textContent = cancelarMeta
 ? `Proceso detenido. Se completaron datos en ${actualizados} libros.`
 : `¡Listo! Se completaron datos en ${actualizados} de ${pendientes.length} libros.`;
@@ -3021,95 +3032,91 @@ actualizarConteoEstante();
 });
 // --- Fin escáner de estante ---
 
-// --- Buscador automático de carátulas (Google Books + Open Library + Apple Books + Bookcover API) ---
+// --- Buscador rápido de carátulas en paralelo (4 fuentes + timeout 5s + sin recarga de memoria) ---
 async function buscarEnGoogleBooks(consulta) {
-try {
-const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=1&q=" + encodeURIComponent(consulta));
-if (!r.ok) return null;
-const d = await r.json();
-const img = d.items?.[0]?.volumeInfo?.imageLinks;
+const d = await fetchJsonTimeout("https://www.googleapis.com/books/v1/volumes?maxResults=1&q=" + encodeURIComponent(consulta));
+const img = d?.items?.[0]?.volumeInfo?.imageLinks;
 const url = img?.thumbnail || img?.smallThumbnail;
 return url ? url.replace(/^http:\/\//i, "https://") : null;
-} catch { return null; }
 }
 
 async function buscarEnOpenLibrary(params) {
-try {
 const p = new URLSearchParams({ ...params, limit: 1, fields: "cover_i,editions,editions.cover_i" });
-const r = await fetch("https://openlibrary.org/search.json?" + p);
-if (!r.ok) return null;
-const doc = (await r.json()).docs?.[0];
+const d = await fetchJsonTimeout("https://openlibrary.org/search.json?" + p);
+const doc = d?.docs?.[0];
 const tapa = doc?.editions?.docs?.[0]?.cover_i || doc?.cover_i;
 return tapa > 0 ? `https://covers.openlibrary.org/b/id/${tapa}-L.jpg` : null;
-} catch { return null; }
 }
 
 async function buscarEnAppleBooks({ isbn, titulo, autor }) {
-try {
 let url = null;
 if (isbn) {
-const r = await fetch("https://itunes.apple.com/lookup?isbn=" + encodeURIComponent(isbn));
-if (r.ok) url = (await r.json()).results?.[0]?.artworkUrl100 || null;
+const d = await fetchJsonTimeout("https://itunes.apple.com/lookup?isbn=" + encodeURIComponent(isbn));
+url = d?.results?.[0]?.artworkUrl100 || null;
 }
 if (!url && titulo) {
 const term = autor ? `${titulo} ${autor.split(",")[0]}` : titulo;
-const r = await fetch("https://itunes.apple.com/search?media=ebook&entity=ebook&limit=1&term=" + encodeURIComponent(term));
-if (r.ok) url = (await r.json()).results?.[0]?.artworkUrl100 || null;
+const d = await fetchJsonTimeout("https://itunes.apple.com/search?media=ebook&entity=ebook&limit=1&term=" + encodeURIComponent(term));
+url = d?.results?.[0]?.artworkUrl100 || null;
 }
 return url ? url.replace("100x100bb", "600x600bb").replace(/^http:\/\//i, "https://") : null;
-} catch { return null; }
 }
 
 async function buscarEnBookcoverAPI({ isbn, titulo, autor }) {
-try {
 if (isbn) {
-const r = await fetch("https://bookcover.longitood.com/bookcover/" + encodeURIComponent(isbn));
-if (r.ok) {
-const d = await r.json();
+const d = await fetchJsonTimeout("https://bookcover.longitood.com/bookcover/" + encodeURIComponent(isbn));
 if (d?.url) return d.url;
-}
 }
 if (titulo && autor) {
 const p = new URLSearchParams({ book_title: titulo, author_name: autor.split(",")[0].trim() });
-const r = await fetch("https://bookcover.longitood.com/bookcover?" + p);
-if (r.ok) {
-const d = await r.json();
+const d = await fetchJsonTimeout("https://bookcover.longitood.com/bookcover?" + p);
 if (d?.url) return d.url;
 }
-}
-} catch {}
 return null;
 }
 
 async function buscarCaratulaFuentesExtra(libro) {
 const isbn = String(libro.isbn || "").replace(/[^0-9Xx]/g, "");
 const datos = { isbn: isbn || null, titulo: libro.titulo || null, autor: libro.autor || null };
-const apple = await buscarEnAppleBooks(datos);
-if (apple) return apple;
-const bc = await buscarEnBookcoverAPI(datos);
-if (bc) return bc;
-return null;
+const [apple, bc] = await Promise.all([buscarEnAppleBooks(datos), buscarEnBookcoverAPI(datos)]);
+return apple || bc || null;
 }
 
 async function buscarCaratulaLibro(libro) {
 const isbn = String(libro.isbn || "").replace(/[^0-9Xx]/g, "");
+const autorCorto = libro.autor ? libro.autor.split(",")[0].trim() : null;
+
+// 1. Buscar por ISBN en paralelo en las 4 fuentes
 if (isbn) {
-const g = await buscarEnGoogleBooks("isbn:" + isbn);
-if (g) return g;
-const ol = await buscarEnOpenLibrary({ q: "isbn:" + isbn });
-if (ol) return ol;
+const [g, ol, ap, bc] = await Promise.all([
+buscarEnGoogleBooks("isbn:" + isbn),
+buscarEnOpenLibrary({ q: "isbn:" + isbn }),
+buscarEnAppleBooks({ isbn }),
+buscarEnBookcoverAPI({ isbn })
+]);
+if (g || ol || ap || bc) return g || ol || ap || bc;
 }
+
+// 2. Si no hubo suerte por ISBN, buscar por título y autor en paralelo
 if (libro.titulo) {
-const qGoogle = libro.autor ? `intitle:${libro.titulo} inauthor:${libro.autor}` : `intitle:${libro.titulo}`;
-const g = await buscarEnGoogleBooks(qGoogle);
-if (g) return g;
-const paramsOL = { title: libro.titulo };
-if (libro.autor) paramsOL.author = libro.autor;
-const ol = await buscarEnOpenLibrary(paramsOL);
-if (ol) return ol;
+const qGoogle = autorCorto ? `intitle:${libro.titulo} inauthor:${autorCorto}` : `intitle:${libro.titulo}`;
+const paramsOL = { title: libro.titulo, ...(autorCorto ? { author: autorCorto } : {}) };
+const [g, ol, ap, bc] = await Promise.all([
+buscarEnGoogleBooks(qGoogle),
+buscarEnOpenLibrary(paramsOL),
+buscarEnAppleBooks({ titulo: libro.titulo, autor: autorCorto }),
+buscarEnBookcoverAPI({ titulo: libro.titulo, autor: autorCorto })
+]);
+return g || ol || ap || bc || null;
 }
-return await buscarCaratulaFuentesExtra(libro);
+return null;
 }
+
+$("detenerProgresoBtn").onclick = () => {
+cancelarBusqueda = true;
+$("detenerProgresoBtn").disabled = true;
+$("detenerProgresoBtn").textContent = "Deteniendo...";
+};
 
 $("buscarCaratulasBtn").onclick = intentar(async () => {
 if (buscandoCaratulas) {
@@ -3119,38 +3126,63 @@ return;
 }
 const pendientes = libros.filter(l => !l.caratula);
 if (!pendientes.length) return alert("¡Todos tus libros ya tienen carátula!");
-if (!confirm(`Se buscarán carátulas para ${pendientes.length} libros en 4 fuentes (Google Books, Open Library, Apple Books y Bookcover API).\nPuedes volver al menú y pulsar el botón de nuevo para detenerlo en cualquier momento.\n¿Empezar?`)) return;
+if (!confirm(`Se buscarán carátulas para ${pendientes.length} libros (4 a la vez en Google Books, Open Library, Apple Books y Bookcover API).\nPuedes detenerlo en cualquier momento desde la barra superior.\n¿Empezar?`)) return;
 
 cerrarMenu();
 buscandoCaratulas = true;
 cancelarBusqueda = false;
 const btn = $("buscarCaratulasBtn");
-let encontradas = 0;
+$("barraProgreso").hidden = false;
+$("detenerProgresoBtn").disabled = false;
+$("detenerProgresoBtn").textContent = "Detener";
+
+let wakeLock = null;
+try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen"); } catch {}
+
+let procesados = 0, encontradas = 0, desdeUltimoPintado = 0;
+const CONCURRENCIA = 4;
 
 try {
-for (let i = 0; i < pendientes.length; i++) {
+for (let i = 0; i < pendientes.length; i += CONCURRENCIA) {
 if (cancelarBusqueda) break;
-btn.textContent = `Buscando ${i + 1}/${pendientes.length} (Detener)`;
-const libro = pendientes[i];
+const lote = pendientes.slice(i, i + CONCURRENCIA);
+
+await Promise.all(lote.map(async libro => {
+if (cancelarBusqueda) return;
 const url = await buscarCaratulaLibro(libro);
-if (url) {
-revisar(await db.from("libros").update({ caratula: url }).eq("id", libro.id));
+procesados++;
+if (url && !cancelarBusqueda) {
+const { error } = await db.from("libros").update({ caratula: url }).eq("id", libro.id);
+if (!error) {
 libro.caratula = url;
 encontradas++;
+desdeUltimoPintado++;
+}
+}
+const txt = `🖼️ ${procesados}/${pendientes.length} revisados · ${encontradas} encontradas`;
+$("progresoTxt").textContent = txt;
+btn.textContent = `Buscando ${procesados}/${pendientes.length} (Detener)`;
+}));
+
+// Solo redibujar la lista cada 12 carátulas para no saturar la memoria del navegador
+if (desdeUltimoPintado >= 12) {
 pintar();
+desdeUltimoPintado = 0;
 }
-await new Promise(r => setTimeout(r, 250));
 }
+pintar();
 alert(cancelarBusqueda
 ? `Búsqueda detenida. Se guardaron ${encontradas} carátulas.`
 : `¡Listo! Se encontraron y guardaron ${encontradas} de ${pendientes.length} carátulas.`);
 } finally {
 buscandoCaratulas = false;
 cancelarBusqueda = false;
+$("barraProgreso").hidden = true;
 btn.textContent = "🖼️ Buscar carátulas";
+try { await wakeLock?.release(); } catch {}
 }
 });
-// --- Fin buscador automático de carátulas ---
+// --- Fin buscador rápido de carátulas ---
 
 // --- Importador y Exportador de biblioteca (CLZ Books / CSV) ---
 function mapearEstado(valor, prestado) {
